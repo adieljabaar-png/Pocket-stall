@@ -2669,10 +2669,11 @@
       const topClr = document.getElementById('ad-top-clearance');
       if (topClr) {
         topClr.style.background = adCustomerOnlyMode ? '#064e3b' : '#0f172a';
+        topClr.style.height = adCustomerOnlyMode ? 'env(safe-area-inset-top, 0px)' : 'max(calc(env(safe-area-inset-top, 0px) + 1.25rem), 4.5rem)';
       }
       const custHeader = document.getElementById('ad-customer-header');
       if (custHeader) {
-        custHeader.style.paddingTop = adCustomerOnlyMode ? '0.6rem' : '1rem';
+        custHeader.style.paddingTop = adCustomerOnlyMode ? '0.95rem' : '1rem';
       }
       applyAdColumnsUI();
       renderAdDisplayContent();
@@ -3630,9 +3631,12 @@
       const adModal = document.getElementById('ad-display-modal');
       if (adModal) adModal.style.background = '#064e3b';
       const topClr = document.getElementById('ad-top-clearance');
-      if (topClr) topClr.style.background = '#064e3b';
+      if (topClr) {
+        topClr.style.background = '#064e3b';
+        topClr.style.height = 'env(safe-area-inset-top, 0px)';
+      }
       const custHeader = document.getElementById('ad-customer-header');
-      if (custHeader) custHeader.style.paddingTop = '0.6rem';
+      if (custHeader) custHeader.style.paddingTop = '0.95rem';
       const titleEl = document.getElementById('ad-display-title');
       const subEl = document.getElementById('ad-display-subtitle');
       const listEl = document.getElementById('ad-items-scroll-list');
