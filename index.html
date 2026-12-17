@@ -843,7 +843,7 @@
           </div>
           <div id="supabase-live-link-box" class="hidden info-box info-box-emerald" style="margin-bottom:0.55rem;font-size:0.76rem;word-break:break-all;">
             <div style="font-weight:800;margin-bottom:0.2rem;">Your Secured Buyer Ad Link:</div>
-            <a id="supabase-live-link-anchor" href="#" target="_blank" rel="noopener noreferrer" style="color:#065f46;font-weight:700;"></a>
+            <a id="supabase-live-link-anchor" href="#" target="_blank" rel="noopener noreferrer" onclick="return openExternalBrowserLink(event, this.href);" style="color:#065f46;font-weight:700;text-decoration:underline;"></a>
             <div id="supabase-last-synced" style="font-size:0.68rem;color:#047857;margin-top:0.2rem;"></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
@@ -934,14 +934,6 @@
             <button type="button" onclick="closeAdDisplayModal()" class="btn-secondary" style="padding:0.35rem 0.6rem;font-size:0.72rem;">Done</button>
           </div>
         </div>
-        <div style="display:flex;align-items:center;justify-content:center;gap:0.4rem;">
-          <span style="font-size:0.66rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;">Layout:</span>
-          <div class="ad-layout-switch" role="group" aria-label="Seller layout selector" style="margin-top:0;background:#1e293b;border-color:#334155;">
-            <button type="button" id="ad-cols-btn-1" class="ad-layout-btn active" onclick="setAdColumns(1)">▮ 1 Row</button>
-            <button type="button" id="ad-cols-btn-2" class="ad-layout-btn" onclick="setAdColumns(2)">▮▮ 2 Grid</button>
-            <button type="button" id="ad-cols-btn-3" class="ad-layout-btn" onclick="setAdColumns(3)">▮▮▮ 3 Grid</button>
-          </div>
-        </div>
       </div>
 
       <!-- Pure Customer Advertisement Header (No app logo, name, link, or layout controls) -->
@@ -950,7 +942,7 @@
         <p id="ad-display-subtitle" style="margin:0.2rem 0 0;font-size:0.76rem;color:#d1fae5;">Scroll down to browse items</p>
       </div>
 
-      <!-- Vertically Scrollable Advertisement Grid (1, 2, or 3 items per row) -->
+      <!-- Vertically Scrollable Advertisement Grid (2 items per row) -->
       <div id="ad-items-scroll-list" class="ad-items-grid" style="min-height:0;"></div>
 
       <!-- Sticky Customer Contact Footer (ONLY Seller Phone/WhatsApp and/or Email) -->
@@ -2626,33 +2618,23 @@
       };
     }
 
-    let currentAdColumns = (() => {
-      try { const v = Number(localStorage.getItem('pocket_stall_ad_cols') || '1'); return [1, 2, 3].includes(v) ? v : 1; } catch (e) { return 1; }
-    })();
+    let currentAdColumns = 2;
 
     function applyAdColumnsUI() {
       const listEl = document.getElementById('ad-items-scroll-list');
       if (listEl) {
-        listEl.classList.remove('ad-cols-2', 'ad-cols-3');
-        if (currentAdColumns === 2) listEl.classList.add('ad-cols-2');
-        if (currentAdColumns === 3) listEl.classList.add('ad-cols-3');
+        listEl.classList.remove('ad-cols-3');
+        listEl.classList.add('ad-cols-2');
       }
-      [1, 2, 3].forEach(n => {
-        const b = document.getElementById(`ad-cols-btn-${n}`);
-        if (b) b.classList.toggle('active', currentAdColumns === n);
-      });
     }
 
-    function setAdColumns(n) {
-      if (adCustomerOnlyMode || !activeKey) return;
-      currentAdColumns = [1, 2, 3].includes(Number(n)) ? Number(n) : 1;
+    function setAdColumns() {
+      currentAdColumns = 2;
       if (appState && appState.settings) {
-        appState.settings.adColumns = currentAdColumns;
+        appState.settings.adColumns = 2;
       }
-      try { localStorage.setItem('pocket_stall_ad_cols', String(currentAdColumns)); } catch (e) {}
+      try { localStorage.setItem('pocket_stall_ad_cols', '2'); } catch (e) {}
       applyAdColumnsUI();
-      if (typeof updateSupabaseStatusUI === 'function') updateSupabaseStatusUI();
-      if (activeKey) persistVault();
     }
 
     function openAdItemDetail(itemKey) {
@@ -2680,9 +2662,7 @@
     function openAdDisplayModal(scope = 'all', customerOnly = false) {
       currentAdScope = scope;
       adCustomerOnlyMode = Boolean(customerOnly);
-      if (activeKey && appState && appState.settings && [1, 2, 3].includes(Number(appState.settings.adColumns))) {
-        currentAdColumns = Number(appState.settings.adColumns);
-      }
+      currentAdColumns = 2;
       document.getElementById('ad-seller-toolbar').classList.toggle('hidden', adCustomerOnlyMode);
       const adModal = document.getElementById('ad-display-modal');
       if (adModal) adModal.style.background = adCustomerOnlyMode ? '#064e3b' : '#0f172a';
@@ -2706,12 +2686,10 @@
 
     async function closeAdDisplayModal() {
       if (!adCustomerOnlyMode && activeKey && appState && appState.settings) {
-        const chosen = [1, 2, 3].includes(Number(currentAdColumns)) ? Number(currentAdColumns) : 1;
-        appState.settings.adColumns = chosen;
-        try { localStorage.setItem('pocket_stall_ad_cols', String(chosen)); } catch (e) {}
+        appState.settings.adColumns = 2;
+        try { localStorage.setItem('pocket_stall_ad_cols', '2'); } catch (e) {}
         await persistVault();
         if (typeof updateSupabaseStatusUI === 'function') updateSupabaseStatusUI();
-        showToast(`✓ Display saved (${chosen === 1 ? '1 row' : chosen + ' per row'})`);
       }
       closeModal('ad-display-modal');
     }
@@ -3407,6 +3385,23 @@
         el.textContent = msg;
         el.style.color = isError ? '#b91c1c' : '#065f46';
       }
+    }
+
+    function openExternalBrowserLink(event, url) {
+      if (!url || url === '#') return false;
+      if (event && typeof event.preventDefault === 'function') event.preventDefault();
+      if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+      return false;
     }
 
     function updateSupabaseStatusUI() {
