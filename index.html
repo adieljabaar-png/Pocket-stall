@@ -871,13 +871,17 @@
         <img id="qd-preview-img" class="hidden" alt="Item preview" />
         <div id="qd-placeholder" style="text-align:center;font-size:0.78rem;padding:1rem;">
           <div style="font-size:1.75rem;margin-bottom:0.25rem;">📷</div>
-          Tap <strong>Upload from camera</strong> below to add a photo
+          Tap <strong>Upload from camera</strong> or <strong>Upload from device</strong> below
         </div>
       </div>
-      <div style="display:flex;gap:0.4rem;margin-bottom:0.65rem;">
-        <label id="qd-upload-label" class="btn-secondary" style="flex:1;cursor:pointer;text-align:center;font-weight:700;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;margin-bottom:0.65rem;">
+        <label id="qd-upload-label" class="btn-secondary" style="cursor:pointer;text-align:center;font-weight:700;padding:0.56rem 0.45rem;font-size:0.74rem;">
           📷 Upload from camera
           <input id="qd-upload-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleQdUpload(event)" />
+        </label>
+        <label id="qd-device-upload-label" class="btn-secondary" style="cursor:pointer;text-align:center;font-weight:700;padding:0.56rem 0.45rem;font-size:0.74rem;">
+          🖼️ Upload from device
+          <input id="qd-device-upload-input" type="file" accept="image/*" class="hidden" onchange="handleQdUpload(event)" />
         </label>
       </div>
       <p id="qd-cam-error" style="margin:0 0 0.5rem;font-size:0.74rem;color:#be123c;font-weight:700;"></p>
@@ -2151,8 +2155,8 @@
       if (!name || price <= 0) { showToast('Enter an item name and valid price.'); return; }
       if (!editId && !qdPhotoDataUrl) {
         const err = document.getElementById('qd-cam-error');
-        if (err) err.textContent = 'Please tap "Upload from camera" to add a photo first.';
-        showToast('Please tap "Upload from camera" to add a photo first.');
+        if (err) err.textContent = 'Please tap "Upload from camera" or "Upload from device" to add a photo first.';
+        showToast('Add a photo via camera or device first.');
         return;
       }
 
