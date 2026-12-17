@@ -716,6 +716,48 @@
       font-weight: 700;
       cursor: pointer;
     }
+  
+    .mode-pick-wrap {
+      margin: 0.7rem 0 0.25rem;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid #334155;
+      border-radius: 0.85rem;
+      padding: 0.55rem;
+    }
+    .mode-pick-label {
+      font-size: 0.67rem; font-weight: 800; color: #94a3b8;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      text-align: center; margin-bottom: 0.4rem;
+    }
+    .mode-pick-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem;
+    }
+    .mode-pick-btn {
+      padding: 0.5rem 0.25rem; border-radius: 0.65rem;
+      border: 1.5px solid #334155; background: #1e293b; color: #cbd5e1;
+      font-size: 0.71rem; font-weight: 800; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
+      cursor: pointer; transition: all 0.12s ease;
+    }
+    .mode-pick-btn.active {
+      border-color: #10b981; background: rgba(16, 185, 129, 0.22); color: #ecfdf5;
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45);
+    }
+    .ad-inquiry-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem;
+      margin-bottom: 0.45rem;
+    }
+    .ad-inquiry-input {
+      width: 100%; padding: 0.36rem 0.5rem; font-size: 0.72rem;
+      border-radius: 0.55rem; border: 1px solid #cbd5e1; background: #ffffff;
+      color: #0f172a; font-weight: 600;
+    }
+    .ad-service-badge {
+      display: inline-block; font-size: 0.6rem; font-weight: 800;
+      padding: 0.1rem 0.38rem; border-radius: 999px;
+      background: var(--emerald-100); color: var(--emerald-900);
+      margin-bottom: 0.15rem; text-transform: uppercase; letter-spacing: 0.03em;
+    }
   </style>
 </head>
 <body>
@@ -934,6 +976,20 @@
         </div>
         <div class="form-row-2" style="margin-top:0.65rem;">
           <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="setting-business-mode">Business Type</label>
+            <select id="setting-business-mode" class="form-control" onchange="saveStallSettings()">
+              <option value="products">🛒 Products &amp; Stall Items</option>
+              <option value="services">🔧 Services &amp; Trades (Plumber, Electrician, etc.)</option>
+              <option value="both">📦 Both Products &amp; Services</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="setting-service-area">Service Area (Optional, Shown on Link)</label>
+            <input id="setting-service-area" type="text" class="form-control" placeholder="e.g. Southern Suburbs, Cape Town" maxlength="60" onchange="saveStallSettings()" />
+          </div>
+        </div>
+        <div class="form-row-2" style="margin-top:0.65rem;">
+          <div class="form-group" style="margin-bottom:0;">
             <label class="form-label" for="setting-contact-phone">Seller Contact Phone / WhatsApp (Shown on Ad)</label>
             <input id="setting-contact-phone" type="tel" class="form-control" placeholder="e.g. 0837556741" onchange="saveStallSettings()" />
           </div>
@@ -1055,7 +1111,14 @@
 
       <div class="form-group">
         <label class="form-label" for="qd-name">Item Name</label>
-        <input id="qd-name" type="text" maxlength="60" class="form-control" placeholder="Enter item name" />
+        <input id="qd-name" type="text" maxlength="60" class="form-control" placeholder="Enter item or service name" />
+      </div>
+      <div id="qd-type-row" class="form-group hidden" style="margin-bottom:0.65rem;">
+        <label class="form-label" for="qd-item-type">Listing Type</label>
+        <select id="qd-item-type" class="form-control" onchange="updateQuickDropTypeUI()">
+          <option value="product">🛒 Product (With Stock Quantity)</option>
+          <option value="service">🔧 Service (Plumber, Electrician, Painter, Mechanic, etc.)</option>
+        </select>
       </div>
       <div class="form-row-2">
         <div class="form-group">
@@ -1068,7 +1131,7 @@
           <input id="qd-price" type="number" min="0.01" step="0.01" class="form-control" placeholder="0.00" />
         </div>
       </div>
-      <div class="form-row-2">
+      <div id="qd-product-fields" class="form-row-2">
         <div class="form-group">
           <label class="form-label" for="qd-stock">Quantity</label>
           <input id="qd-stock" type="number" min="0" step="1" class="form-control" placeholder="0" />
@@ -1079,6 +1142,16 @@
             <input id="qd-perishable" type="checkbox" /> ⏳ 48h Perishable
           </label>
         </div>
+      </div>
+      <div id="qd-service-fields" class="form-group hidden">
+        <label class="form-label" for="qd-rate-type">Service Pricing Type</label>
+        <select id="qd-rate-type" class="form-control" onchange="updateQuickDropTypeUI()">
+          <option value="fixed">Fixed Price (e.g. R450.00)</option>
+          <option value="hourly">Per Hour (e.g. R350.00 / hr)</option>
+          <option value="callout">Call-out Fee (e.g. Call-out R250.00)</option>
+          <option value="from">Starting From (e.g. From R500.00)</option>
+          <option value="quote">Request Quote (Price discussed on WhatsApp)</option>
+        </select>
       </div>
       <button type="button" onclick="saveQuickDropItem()" class="btn-primary" style="width:100%;padding:0.75rem;">Drop Item Live</button>
     </div>
@@ -1496,6 +1569,14 @@
         <h2 id="pin-screen-title" style="margin:0;font-size:1.1rem;font-weight:800;">Unlock Seller Vault</h2>
         <p id="pin-screen-subtitle" style="margin:0.25rem 0 0;font-size:0.76rem;color:#94a3b8;">Enter your 4-digit PIN</p>
       </div>
+      <div id="pin-mode-picker" class="mode-pick-wrap hidden">
+        <div class="mode-pick-label">What do you offer?</div>
+        <div class="mode-pick-row" role="group" aria-label="Choose business type">
+          <button type="button" class="mode-pick-btn active" data-mode="products" onclick="selectStartupBusinessMode('products')"><span>🛒</span><span>Products</span></button>
+          <button type="button" class="mode-pick-btn" data-mode="services" onclick="selectStartupBusinessMode('services')"><span>🔧</span><span>Services</span></button>
+          <button type="button" class="mode-pick-btn" data-mode="both" onclick="selectStartupBusinessMode('both')"><span>📦</span><span>Both</span></button>
+        </div>
+      </div>
       <div class="pin-dots">
         <span class="pin-dot" id="pin-dot-0"></span>
         <span class="pin-dot" id="pin-dot-1"></span>
@@ -1686,7 +1767,9 @@
        3. APP STATE, HELPERS & PERSISTENCE
        ========================================================================== */
     let activeKey = null, activeSalt = null;
-    let appState = createEmptyState();
+    let pendingBusinessMode = 'products';
+    appState = createEmptyState();
+    appState.settings.businessMode = pendingBusinessMode || 'products';
     let activeStallCat = 'All';
     let activeOrderFilter = 'all';
     let activeSummaryPeriod = 'week';
@@ -1745,6 +1828,8 @@
         adSlug: (appState.settings.adSlug || '').trim(),
         products: appState.products.map(p => ({
           id: p.id, name: p.name, category: p.category, price: p.price, stock: p.stock,
+          itemType: p.itemType || 'product',
+          rateType: p.rateType || 'fixed',
           photoDataUrl: p.photoDataUrl || '', perishable: Boolean(p.perishable), expiresAt: p.expiresAt || null
         }))
       });
@@ -1905,6 +1990,12 @@
       applyAppearanceBranding({ theme, titleFont, titleStyle });
     }
 
+    function selectStartupBusinessMode(mode) {
+      pendingBusinessMode = ['products', 'services', 'both'].includes(mode) ? mode : 'products';
+      document.querySelectorAll('#pin-mode-picker .mode-pick-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === pendingBusinessMode);
+      });
+    }
     function initLockScreen() {
       applyAppNameBranding();
       const existing = readJsonLS(VAULT_KEY);
@@ -1916,12 +2007,14 @@
         document.getElementById('pin-screen-title').textContent = 'Create 4-Digit Seller PIN';
         document.getElementById('pin-screen-subtitle').textContent = 'Encrypt your offline stall vault';
         document.getElementById('pin-reset-link-wrap').classList.add('hidden');
+        const mp = document.getElementById('pin-mode-picker'); if (mp) mp.classList.remove('hidden');
       } else {
         pinMode = 'unlock';
         document.getElementById('pin-lock-icon').textContent = '🔐';
         document.getElementById('pin-screen-title').textContent = 'Unlock Seller Vault';
         document.getElementById('pin-screen-subtitle').textContent = 'Enter your 4-digit PIN';
         document.getElementById('pin-reset-link-wrap').classList.remove('hidden');
+        const mp = document.getElementById('pin-mode-picker'); if (mp) mp.classList.add('hidden');
       }
       updatePinDots();
       document.getElementById('pin-lock-screen').classList.remove('hidden');
@@ -2354,6 +2447,15 @@
       }
       setQdCameraMode(qdPhotoDataUrl ? 'preview' : 'idle');
       if (qdPhotoDataUrl) document.getElementById('qd-preview-img').src = qdPhotoDataUrl;
+      const bm = (appState && appState.settings && appState.settings.businessMode) || 'products';
+      const typeRow = document.getElementById('qd-type-row');
+      const typeSel = document.getElementById('qd-item-type');
+      const rateSel = document.getElementById('qd-rate-type');
+      const editItem = editId ? (appState.products || []).find(x => x.id === editId) : null;
+      if (typeRow) typeRow.classList.toggle('hidden', bm !== 'both' && !(editItem && editItem.itemType === 'service' && bm === 'products'));
+      if (typeSel) typeSel.value = editItem ? (editItem.itemType || 'product') : (bm === 'services' ? 'service' : 'product');
+      if (rateSel) rateSel.value = editItem ? (editItem.rateType || 'fixed') : 'fixed';
+      updateQuickDropTypeUI();
       openModal('quickdrop-modal');
     }
 
@@ -2414,15 +2516,80 @@
       ev.target.value = '';
     }
 
+
+    const SERVICE_RATE_LABELS = {
+      fixed: 'Fixed price',
+      hourly: 'Per hour',
+      callout: 'Call-out fee',
+      from: 'Starting from',
+      quote: 'Quote on request'
+    };
+
+    function getDefaultAdHeading(mode) {
+      const m = mode || (typeof appState !== 'undefined' && appState && appState.settings && appState.settings.businessMode) || 'products';
+      return m === 'services' ? 'Services Available' : 'Available Items For Sale';
+    }
+
+    function isServiceItem(p) {
+      return Boolean(p && p.itemType === 'service');
+    }
+
+    function formatAdItemPrice(p, curr = 'R') {
+      const c = curr || 'R';
+      const val = Number(p && p.price || 0);
+      if (!isServiceItem(p)) return `${c}${val.toFixed(2)}`;
+      const rt = p.rateType || 'fixed';
+      if (rt === 'quote' || val <= 0) return 'Quote';
+      if (rt === 'hourly') return `${c}${val.toFixed(2)}/hr`;
+      if (rt === 'callout') return `Call-out ${c}${val.toFixed(2)}`;
+      if (rt === 'from') return `From ${c}${val.toFixed(2)}`;
+      return `${c}${val.toFixed(2)}`;
+    }
+
+    function formatAdItemMeta(p) {
+      const cat = (p && p.category) || 'General';
+      if (!isServiceItem(p)) return `${cat} · ${Number(p && p.stock || 0)} left`;
+      const rt = SERVICE_RATE_LABELS[p.rateType || 'fixed'] || 'Service';
+      return `${cat} · ${rt}`;
+    }
+
+    function updateQuickDropTypeUI() {
+      const typeEl = document.getElementById('qd-item-type');
+      const isSvc = typeEl && typeEl.value === 'service';
+      const prodFields = document.getElementById('qd-product-fields');
+      const svcFields = document.getElementById('qd-service-fields');
+      const priceInput = document.getElementById('qd-price');
+      const rateEl = document.getElementById('qd-rate-type');
+      const catInput = document.getElementById('qd-category');
+      if (prodFields) prodFields.classList.toggle('hidden', isSvc);
+      if (svcFields) svcFields.classList.toggle('hidden', !isSvc);
+      if (catInput && isSvc && !catInput.value) catInput.placeholder = 'e.g. Plumbing, Electrical, Painting, Mechanic';
+      if (catInput && !isSvc) catInput.placeholder = 'e.g. Fresh, Thrift';
+      if (priceInput) {
+        if (isSvc && rateEl && rateEl.value === 'quote') {
+          priceInput.min = '0';
+          priceInput.placeholder = '0.00 (Quote)';
+        } else {
+          priceInput.min = '0.01';
+          priceInput.placeholder = '0.00';
+        }
+      }
+    }
+
     async function saveQuickDropItem() {
       const editId = document.getElementById('qd-edit-id').value;
       const name = (document.getElementById('qd-name').value || '').trim();
       const category = (document.getElementById('qd-category').value || '').trim() || 'General';
+      const itemType = (document.getElementById('qd-item-type')?.value === 'service') ? 'service' : 'product';
+      const rateType = itemType === 'service' ? (document.getElementById('qd-rate-type')?.value || 'fixed') : 'fixed';
       const price = Number(document.getElementById('qd-price').value || 0);
-      const stock = Math.max(0, Math.floor(Number(document.getElementById('qd-stock').value || 0)));
-      const perishable = document.getElementById('qd-perishable').checked;
+      const stock = itemType === 'service' ? 99 : Math.max(0, Math.floor(Number(document.getElementById('qd-stock').value || 0)));
+      const perishable = itemType === 'service' ? false : document.getElementById('qd-perishable').checked;
 
-      if (!name || price <= 0) { showToast('Enter an item name and valid price.'); return; }
+      if (!name || (price <= 0 && !(itemType === 'service' && rateType === 'quote'))) {
+        showToast(itemType === 'service' ? 'Enter a service name and rate (or choose Request Quote).' : 'Enter an item name and valid price.');
+        return;
+      }
       if (!editId && !qdPhotoDataUrl) {
         const err = document.getElementById('qd-cam-error');
         if (err) err.textContent = 'Please tap "Upload from camera" or "Upload from device" to add a photo first.';
@@ -2435,12 +2602,13 @@
         const p = appState.products.find(x => x.id === editId);
         if (p) {
           p.name = name; p.category = category; p.price = price; p.stock = stock;
+          p.itemType = itemType; p.rateType = rateType;
           p.perishable = perishable; p.photoDataUrl = qdPhotoDataUrl;
           if (perishable && !p.expiresAt) p.expiresAt = expiresAt;
           if (!perishable) p.expiresAt = null;
         }
       } else {
-        appState.products.unshift({ id: uid(), name, category, price, stock, perishable, expiresAt, photoDataUrl: qdPhotoDataUrl, createdAt: Date.now() });
+        appState.products.unshift({ id: uid(), name, category, price, stock, itemType, rateType, perishable, expiresAt, photoDataUrl: qdPhotoDataUrl, createdAt: Date.now() });
       }
       closeQuickDropModal();
       await persistVault();
@@ -2872,7 +3040,7 @@
         return {
           title: (appState.settings.stallName && appState.settings.stallName !== 'Pocket Stall')
             ? appState.settings.stallName
-            : 'Available Items For Sale',
+            : getDefaultAdHeading(appState.settings.businessMode),
           currency: appState.settings.currency || 'R',
           contactPhone: cleanDisplayPhone(appState.settings.contactPhone || ''),
           contactEmail: (appState.settings.contactEmail || '').trim(),
@@ -2881,7 +3049,7 @@
       }
       const pub = readJsonLS(PUBLIC_CATALOG_KEY) || {};
       return {
-        title: (pub.stallName && pub.stallName !== 'Pocket Stall') ? pub.stallName : 'Available Items For Sale',
+        title: (pub.stallName && pub.stallName !== 'Pocket Stall') ? pub.stallName : getDefaultAdHeading(pub.businessMode),
         currency: pub.currency || 'R',
         contactPhone: cleanDisplayPhone(pub.contactPhone || ''),
         contactEmail: (pub.contactEmail || '').trim(),
@@ -2916,8 +3084,8 @@
         ? `<img src="${p.photoDataUrl}" alt="${escapeHtml(p.name)}" style="width:100%;height:auto;display:block;object-fit:contain;" />`
         : `<span style="font-size:3rem;padding:2rem;color:#64748b;">📦</span>`;
       document.getElementById('ad-detail-name').textContent = p.name || 'Item';
-      document.getElementById('ad-detail-meta').textContent = `${p.category || 'General'} · ${Number(p.stock || 0)} available`;
-      document.getElementById('ad-detail-price').textContent = `${lastRenderedAdCurrency}${Number(p.price || 0).toFixed(2)}`;
+      document.getElementById('ad-detail-meta').textContent = formatAdItemMeta(p);
+      document.getElementById('ad-detail-price').textContent = formatAdItemPrice(p, lastRenderedAdCurrency);
       const fresh = getFreshnessInfo(p);
       document.getElementById('ad-detail-fresh').innerHTML = fresh
         ? `<span class="pill ${fresh.cls}">${fresh.label}</span>`
@@ -2998,15 +3166,34 @@
       if (!waPhone) return '';
       const { entries, totalPrice } = getBuyerBasketSummary();
       if (entries.length === 0) return `https://wa.me/${waPhone}`;
+      const hasSvc = entries.some(e => isServiceItem(e.item));
+      const hasQuote = entries.some(e => isServiceItem(e.item) && (e.item.rateType === 'quote' || Number(e.item.price || 0) <= 0));
       const lines = [
-        `Hi! I would like to place an order from ${storeTitle || 'your store'}:`,
+        hasSvc
+          ? `Hi! I would like to book / request a quote from ${storeTitle || 'your business'}:`
+          : `Hi! I would like to place an order from ${storeTitle || 'your store'}:`,
         ''
       ];
       entries.forEach(e => {
-        lines.push(`• ${e.qty}x ${e.item.name} (${curr}${e.unit.toFixed(2)} each) = ${curr}${e.line.toFixed(2)}`);
+        if (isServiceItem(e.item)) {
+          const priceLbl = formatAdItemPrice(e.item, curr);
+          const qtyLbl = (e.item.rateType === 'hourly' && e.qty > 1) ? `${e.qty} hrs × ` : (e.qty > 1 ? `${e.qty}x ` : '');
+          lines.push(`• ${qtyLbl}${e.item.name} (${priceLbl})`);
+        } else {
+          lines.push(`• ${e.qty}x ${e.item.name} (${curr}${e.unit.toFixed(2)} each) = ${curr}${e.line.toFixed(2)}`);
+        }
       });
-      lines.push('');
-      lines.push(`Estimated Total: ${curr}${totalPrice.toFixed(2)}`);
+      if (hasSvc) {
+        const areaVal = (document.getElementById('buyer-inquiry-area')?.value || '').trim();
+        const urgVal = (document.getElementById('buyer-inquiry-urgency')?.value || '').trim();
+        if (areaVal || urgVal) lines.push('');
+        if (areaVal) lines.push(`Area / Suburb: ${areaVal}`);
+        if (urgVal) lines.push(`When needed: ${urgVal}`);
+      }
+      if (!hasQuote) {
+        lines.push('');
+        lines.push(`Estimated Total: ${curr}${totalPrice.toFixed(2)}`);
+      }
       return `https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
     }
 
@@ -3070,11 +3257,27 @@
         btns.push(`<a href="mailto:${escapeHtml(email)}" style="flex:1;min-width:120px;text-align:center;text-decoration:none;background:var(--emerald-800);color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">✉️ ${escapeHtml(email)}</a>`);
       }
 
+      const hasSvc = entries.some(e => isServiceItem(e.item));
+      const hasQuote = entries.some(e => isServiceItem(e.item) && (e.item.rateType === 'quote' || Number(e.item.price || 0) <= 0));
+      const savedArea = (document.getElementById('buyer-inquiry-area')?.value || '');
+      const savedUrg = (document.getElementById('buyer-inquiry-urgency')?.value || 'ASAP');
+      const inquiryRow = (entries.length > 0 && hasSvc)
+        ? `<div class="ad-inquiry-row">
+             <input id="buyer-inquiry-area" type="text" class="ad-inquiry-input" placeholder="Your suburb / area" value="${escapeHtml(savedArea)}" oninput="refreshBuyerWaHrefOnly()" />
+             <select id="buyer-inquiry-urgency" class="ad-inquiry-input" onchange="refreshBuyerWaHrefOnly()">
+               <option value="ASAP" ${savedUrg === 'ASAP' ? 'selected' : ''}>Urgency: ASAP</option>
+               <option value="This week" ${savedUrg === 'This week' ? 'selected' : ''}>This week</option>
+               <option value="Flexible" ${savedUrg === 'Flexible' ? 'selected' : ''}>Flexible</option>
+               <option value="Just quoting" ${savedUrg === 'Just quoting' ? 'selected' : ''}>Just quoting</option>
+             </select>
+           </div>`
+        : '';
+      const totalLabel = hasQuote ? 'Quote on WhatsApp' : `${escapeHtml(curr)}${totalPrice.toFixed(2)}`;
       const basketBar = entries.length > 0
         ? `<div class="ad-basket-bar">
-             <span>🧺 ${entries.length} item${entries.length === 1 ? '' : 's'} (${totalQty} qty) · ${escapeHtml(curr)}${totalPrice.toFixed(2)}</span>
+             <span>🧺 ${entries.length} selected · ${totalLabel}</span>
              <button type="button" class="ad-basket-clear" onclick="clearBuyerBasket()">Clear</button>
-           </div>`
+           </div>${inquiryRow}`
         : '';
 
       if (btns.length === 0) {
@@ -3111,6 +3314,16 @@
       }
       renderAdBasketCardsUI();
       updateAdContactFooters();
+    }
+
+    function refreshBuyerWaHrefOnly() {
+      const phoneDisplay = cleanDisplayPhone(currentAdContact.phone || '');
+      const waPhone = formatWhatsAppPhone(phoneDisplay);
+      if (!waPhone) return;
+      const url = buildBuyerWhatsAppOrderUrl(waPhone, currentAdContact.title || 'your business', currentAdContact.currency || 'R');
+      document.querySelectorAll('#ad-contact-footer a[href*="wa.me"], #ad-detail-contact-footer a[href*="wa.me"]').forEach(a => {
+        a.href = url;
+      });
     }
 
     function clearBuyerBasket() {
@@ -3158,9 +3371,9 @@
                 <div class="ad-card-row">
                   <div style="min-width:0;">
                     <h3 class="ad-card-name">${escapeHtml(p.name)}</h3>
-                    <div class="ad-card-meta">${escapeHtml(p.category)} · ${p.stock} left</div>
+                    <div class="ad-card-meta">${escapeHtml(formatAdItemMeta(p))}</div>
                   </div>
-                  <div class="ad-card-price">${snap.currency}${Number(p.price).toFixed(2)}</div>
+                  <div class="ad-card-price">${escapeHtml(formatAdItemPrice(p, snap.currency))}</div>
                 </div>
                 ${renderAdCardBasketHtml(p)}
               </div>
@@ -3188,7 +3401,7 @@
 
     function buildAdShareText() {
       const { snap, items } = getAdItemsForCurrentScope();
-      const lines = [snap.title || 'Available Items For Sale'];
+      const lines = [snap.title || getDefaultAdHeading()];
       if (items.length === 0) {
         lines.push('', 'No items currently available.');
       } else {
@@ -3322,7 +3535,7 @@
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 44px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText((snap.title || 'Available Items For Sale').slice(0, 32), W / 2, 72);
+      ctx.fillText((snap.title || getDefaultAdHeading()).slice(0, 32), W / 2, 72);
       ctx.fillStyle = '#d1fae5';
       ctx.font = '24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.fillText(`${items.length} item${items.length === 1 ? '' : 's'} available`, W / 2, 112);
@@ -3492,6 +3705,7 @@
         theme: appState.settings.theme || 'emerald',
         titleFont: appState.settings.titleFont || 'modern',
         titleStyle: appState.settings.titleStyle || 'normal',
+        businessMode: appState.settings.businessMode || 'products',
         currency: appState.settings.currency || 'R',
         products: appState.products
       } : (readJsonLS(PUBLIC_CATALOG_KEY) || { stallName: 'Pocket Stall', currency: 'R', products: [] });
@@ -3594,6 +3808,10 @@
     function populateSettings() {
       document.getElementById('setting-stall-name').value = appState.settings.stallName || 'Pocket Stall';
       document.getElementById('setting-currency').value = appState.settings.currency || 'R';
+      const bmEl = document.getElementById('setting-business-mode');
+      const saEl = document.getElementById('setting-service-area');
+      if (bmEl) bmEl.value = ['products', 'services', 'both'].includes(appState.settings.businessMode) ? appState.settings.businessMode : 'products';
+      if (saEl) saEl.value = appState.settings.serviceArea || '';
       const cp = document.getElementById('setting-contact-phone');
       const ce = document.getElementById('setting-contact-email');
       if (cp) cp.value = appState.settings.contactPhone || '';
@@ -3616,6 +3834,10 @@
     async function saveStallSettings() {
       appState.settings.stallName = (document.getElementById('setting-stall-name').value || '').trim() || 'Pocket Stall';
       appState.settings.currency = document.getElementById('setting-currency').value;
+      const bmEl = document.getElementById('setting-business-mode');
+      const saEl = document.getElementById('setting-service-area');
+      if (bmEl) appState.settings.businessMode = bmEl.value;
+      if (saEl) appState.settings.serviceArea = (saEl.value || '').trim();
       const cp = document.getElementById('setting-contact-phone');
       const ce = document.getElementById('setting-contact-email');
       if (cp) appState.settings.contactPhone = cleanDisplayPhone(cp.value);
@@ -3789,6 +4011,8 @@
       if (appState.settings.theme && appState.settings.theme !== 'emerald') params.set('t', appState.settings.theme);
       if (appState.settings.titleFont && appState.settings.titleFont !== 'modern') params.set('f', appState.settings.titleFont);
       if (appState.settings.titleStyle && appState.settings.titleStyle !== 'normal') params.set('s', appState.settings.titleStyle);
+      if (appState.settings.businessMode === 'services') params.set('m', 'services');
+      if (appState.settings.serviceArea) params.set('area', appState.settings.serviceArea);
       if (!DEFAULT_SUPABASE_URL) {
         params.set('sb', b64UrlEncode(JSON.stringify({ u: url, k: key })));
       }
@@ -3921,7 +4145,7 @@
 
       const title = (appState.settings.stallName && appState.settings.stallName !== 'Pocket Stall')
         ? appState.settings.stallName
-        : 'Available Items For Sale';
+        : getDefaultAdHeading(appState.settings.businessMode);
 
       const chosenCols = 2;
       const basePayload = {
@@ -4083,7 +4307,8 @@
       const listEl = document.getElementById('ad-items-scroll-list');
       const footerEl = document.getElementById('ad-contact-footer');
 
-      titleEl.textContent = 'Available Items For Sale';
+      const isSvcModeUrl = (new URLSearchParams(location.search).get('m') || '') === 'services';
+      titleEl.textContent = isSvcModeUrl ? 'Services Available' : 'Available Items For Sale';
       subEl.textContent = 'Loading advertisement…';
       listEl.innerHTML = `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:2rem;text-align:center;color:#64748b;font-size:0.86rem;">Loading items…</div>`;
       footerEl.innerHTML = '';
@@ -4109,8 +4334,14 @@
         const curr = rec.currency || 'R';
         lastRenderedAdItems = items;
         lastRenderedAdCurrency = curr;
-        titleEl.textContent = rec.title || 'Available Items For Sale';
-        subEl.textContent = items.length === 0 ? 'No items currently available' : `${items.length} item${items.length === 1 ? '' : 's'} available · Scroll to browse`;
+        const recIsSvc = isSvcModeUrl || (items.length > 0 && items.every(x => x && x.itemType === 'service'));
+        const recFallbackTitle = recIsSvc ? 'Services Available' : 'Available Items For Sale';
+        titleEl.textContent = (rec.title && (!recIsSvc || rec.title !== 'Available Items For Sale')) ? rec.title : recFallbackTitle;
+        const areaParam = (new URLSearchParams(location.search).get('area') || '').trim();
+        const areaSuffix = areaParam ? ` · 📍 ${areaParam}` : '';
+        const hasAnySvc = items.some(x => x && x.itemType === 'service');
+        const noun = hasAnySvc ? (items.every(x => x && x.itemType === 'service') ? 'service' : 'listing') : 'item';
+        subEl.textContent = items.length === 0 ? 'No listings currently available' : `${items.length} ${noun}${items.length === 1 ? '' : 's'} available${areaSuffix}`;
         document.title = titleEl.textContent;
 
         if (items.length === 0) {
@@ -4132,9 +4363,9 @@
                   <div class="ad-card-row">
                     <div style="min-width:0;">
                       <h3 class="ad-card-name">${escapeHtml(p.name)}</h3>
-                      <div class="ad-card-meta">${escapeHtml(p.category || 'General')} · ${Number(p.stock || 0)} left</div>
+                      <div class="ad-card-meta">${escapeHtml(formatAdItemMeta(p))}</div>
                     </div>
-                    <div class="ad-card-price">${escapeHtml(curr)}${Number(p.price || 0).toFixed(2)}</div>
+                    <div class="ad-card-price">${escapeHtml(formatAdItemPrice(p, curr))}</div>
                   </div>
                   ${renderAdCardBasketHtml(p)}
                 </div>
@@ -4147,7 +4378,7 @@
         currentAdContact = {
           phone: rec.contact_phone || '',
           email: rec.contact_email || '',
-          title: rec.title || 'Available Items For Sale',
+          title: titleEl.textContent || recFallbackTitle,
           currency: curr
         };
         updateAdContactFooters();
