@@ -51,7 +51,7 @@
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(ellipse 100% 340px at 50% 0%, rgba(16, 185, 129, 0.09), transparent 72%),
+        radial-gradient(ellipse 100% 340px at 50% 0%, var(--theme-glow, rgba(16, 185, 129, 0.09)), transparent 72%),
         var(--bg);
       color: var(--text);
       -webkit-font-smoothing: antialiased;
@@ -117,7 +117,7 @@
     }
     .brand-logo {
       width: 38px; height: 38px; border-radius: 12px;
-      background: linear-gradient(145deg, #065f46 0%, #047857 52%, #022c22 100%);
+      background: linear-gradient(145deg, var(--emerald-800) 0%, var(--emerald-700) 52%, var(--emerald-950) 100%);
       border: 1.5px solid rgba(251, 191, 36, 0.65);
       box-shadow: 0 6px 14px -4px rgba(6, 95, 70, 0.42);
       display: flex; align-items: center; justify-content: center;
@@ -129,7 +129,7 @@
       font-weight: 900;
       letter-spacing: -0.028em;
       line-height: 1.08;
-      background: linear-gradient(135deg, #022c22 0%, #065f46 52%, #059669 100%);
+      background: linear-gradient(135deg, var(--emerald-950) 0%, var(--emerald-800) 52%, var(--emerald-600) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       color: #064e3b;
@@ -179,7 +179,7 @@
     .btn-header:active { transform: scale(0.96); }
     .btn-info { background: var(--emerald-50); border: 1px solid #a7f3d0; color: var(--emerald-900); }
     .btn-preview { background: var(--blue-50); border: 1px solid #bfdbfe; color: #1e40af; }
-    .btn-install { background: linear-gradient(135deg, #047857, #059669); color: #fff; }
+    .btn-install { background: linear-gradient(135deg, var(--emerald-700), var(--emerald-600)); color: #fff; }
     .btn-lock { background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; }
 
     /* Refined KPI Strip with Top Accent Indicators & Tabular Numbers */
@@ -264,7 +264,7 @@
       transition: all 0.14s ease;
     }
     .filter-pill.active {
-      background: linear-gradient(135deg, #065f46, #047857);
+      background: linear-gradient(135deg, var(--emerald-800), var(--emerald-700));
       border-color: var(--emerald-800); color: #fff;
       box-shadow: 0 4px 10px -3px rgba(6, 95, 70, 0.45);
     }
@@ -371,7 +371,7 @@
     .ad-card-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
     .ad-card-name { margin: 0; font-size: 1.02rem; font-weight: 800; color: #0f172a; line-height: 1.25; }
     .ad-card-meta { font-size: 0.74rem; color: #64748b; margin-top: 0.14rem; }
-    .ad-card-price { font-size: 1.2rem; font-weight: 900; color: #065f46; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ad-card-price { font-size: 1.2rem; font-weight: 900; color: var(--emerald-800); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
     /* Compact 2-Column Portrait Adjustments */
     .ad-items-grid.ad-cols-2 .ad-card { border-radius: 0.85rem; }
@@ -430,7 +430,7 @@
 
     /* Buttons */
     .btn-primary {
-      background: linear-gradient(135deg, #047857, #059669);
+      background: linear-gradient(135deg, var(--emerald-700), var(--emerald-600));
       color: #fff; font-weight: 800;
       border-radius: var(--radius-md); padding: 0.6rem 0.9rem; font-size: 0.78rem;
       display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem;
@@ -602,6 +602,28 @@
       -ms-user-select: text;
       user-select: text;
       -webkit-touch-callout: default;
+    }
+  
+    .theme-swatch-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.35rem; }
+    .theme-swatch {
+      width: 2.05rem; height: 2.05rem; border-radius: 999px;
+      border: 2.5px solid #e2e8f0; padding: 0; cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .theme-swatch:hover { transform: scale(1.08); }
+    .theme-swatch.active {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0f172a;
+      transform: scale(1.06);
+    }
+    .appearance-preview {
+      margin-top: 0.7rem;
+      border-radius: 0.85rem;
+      padding: 0.9rem 1rem;
+      text-align: center;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-800) 55%, var(--emerald-700) 100%);
+      box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.28);
     }
   </style>
 </head>
@@ -829,8 +851,62 @@
             <input id="setting-contact-email" type="email" class="form-control" placeholder="e.g. seller@example.com" onchange="saveStallSettings()" />
           </div>
         </div>
+        <div style="margin-top:0.85rem;padding-top:0.85rem;border-top:1px solid var(--border);">
+          <h3 style="margin:0 0 0.5rem;font-size:0.88rem;font-weight:800;">🎨 Colour Scheme &amp; Stall Name Style</h3>
+          <div class="form-group" style="margin-bottom:0.65rem;">
+            <label class="form-label" for="setting-theme">Colour Scheme</label>
+            <div class="theme-swatch-row" id="theme-swatch-row" role="group" aria-label="Colour scheme picker">
+              <button type="button" class="theme-swatch" data-theme="emerald" title="Emerald Green" onclick="previewThemeChoice('emerald')" style="background:linear-gradient(135deg,#064e3b,#059669);"></button>
+              <button type="button" class="theme-swatch" data-theme="ocean" title="Ocean Blue" onclick="previewThemeChoice('ocean')" style="background:linear-gradient(135deg,#1e3a8a,#2563eb);"></button>
+              <button type="button" class="theme-swatch" data-theme="royal" title="Royal Purple" onclick="previewThemeChoice('royal')" style="background:linear-gradient(135deg,#4c1d95,#7c3aed);"></button>
+              <button type="button" class="theme-swatch" data-theme="burgundy" title="Burgundy Berry" onclick="previewThemeChoice('burgundy')" style="background:linear-gradient(135deg,#831843,#be185d);"></button>
+              <button type="button" class="theme-swatch" data-theme="amber" title="Warm Amber Gold" onclick="previewThemeChoice('amber')" style="background:linear-gradient(135deg,#78350f,#d97706);"></button>
+              <button type="button" class="theme-swatch" data-theme="coral" title="Sunset Coral" onclick="previewThemeChoice('coral')" style="background:linear-gradient(135deg,#9a3412,#ea580c);"></button>
+              <button type="button" class="theme-swatch" data-theme="teal" title="Fresh Teal" onclick="previewThemeChoice('teal')" style="background:linear-gradient(135deg,#134e4a,#0d9488);"></button>
+              <button type="button" class="theme-swatch" data-theme="slate" title="Midnight Slate" onclick="previewThemeChoice('slate')" style="background:linear-gradient(135deg,#0f172a,#334155);"></button>
+            </div>
+            <select id="setting-theme" class="form-control" style="margin-top:0.45rem;" onchange="previewAppearanceSettings()">
+              <option value="emerald">Emerald Green (Default)</option>
+              <option value="ocean">Ocean Blue</option>
+              <option value="royal">Royal Purple</option>
+              <option value="burgundy">Burgundy Berry</option>
+              <option value="amber">Warm Amber Gold</option>
+              <option value="coral">Sunset Coral</option>
+              <option value="teal">Fresh Teal</option>
+              <option value="slate">Midnight Slate</option>
+            </select>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="setting-title-font">Stall Name Font</label>
+              <select id="setting-title-font" class="form-control" onchange="previewAppearanceSettings()">
+                <option value="modern">Modern Sans</option>
+                <option value="classic">Classic Serif</option>
+                <option value="editorial">Elegant Editorial</option>
+                <option value="rounded">Friendly Rounded</option>
+                <option value="bold">Bold Display</option>
+                <option value="mono">Clean Mono</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="setting-title-style">Stall Name Style</label>
+              <select id="setting-title-style" class="form-control" onchange="previewAppearanceSettings()">
+                <option value="normal">Clean Bold</option>
+                <option value="italic">Italic</option>
+                <option value="uppercase">UPPERCASE</option>
+                <option value="smallcaps">Small Caps</option>
+                <option value="shadow">Elevated Shadow</option>
+                <option value="italic-upper">Italic CAPS</option>
+              </select>
+            </div>
+          </div>
+          <div class="appearance-preview">
+            <div id="appearance-preview-name" style="font-size:1.25rem;font-weight:900;">Pocket Stall</div>
+            <div style="font-size:0.7rem;opacity:0.86;margin-top:0.15rem;">Live preview · Applies to app &amp; ad link</div>
+          </div>
+        </div>
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem;">
-          <span style="font-size:0.71rem;color:var(--text-muted);">Renaming updates the header, lock screen, Info tab, and backups. All data stays AES-256-GCM encrypted under your 4-digit PIN.</span>
+          <span style="font-size:0.71rem;color:var(--text-muted);">Renaming &amp; style updates apply to the header, lock screen, Ad Display, and your live link.</span>
           <button type="button" onclick="saveStallSettings()" class="btn-primary" style="padding:0.45rem 0.9rem;font-size:0.78rem;">💾 Save App Settings</button>
         </div>
         <div style="margin-top:0.85rem;padding-top:0.85rem;border-top:1px solid var(--border);">
@@ -843,8 +919,8 @@
           </div>
           <div id="supabase-live-link-box" class="hidden info-box info-box-emerald" style="margin-bottom:0.55rem;font-size:0.76rem;word-break:break-all;">
             <div style="font-weight:800;margin-bottom:0.2rem;">Your Secured Buyer Ad Link:</div>
-            <a id="supabase-live-link-anchor" href="#" target="_blank" rel="noopener noreferrer" onclick="return openExternalBrowserLink(event, this.href);" style="color:#065f46;font-weight:700;text-decoration:underline;"></a>
-            <div id="supabase-last-synced" style="font-size:0.68rem;color:#047857;margin-top:0.2rem;"></div>
+            <a id="supabase-live-link-anchor" href="#" target="_blank" rel="noopener noreferrer" onclick="return openExternalBrowserLink(event, this.href);" style="color:var(--emerald-800);font-weight:700;text-decoration:underline;"></a>
+            <div id="supabase-last-synced" style="font-size:0.68rem;color:var(--emerald-700);margin-top:0.2rem;"></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
             <button type="button" onclick="publishAdToSupabase()" class="btn-primary" style="padding:0.48rem 0.85rem;font-size:0.76rem;">🚀 Publish / Update Live Ad</button>
@@ -937,7 +1013,7 @@
       </div>
 
       <!-- Pure Customer Advertisement Header (No app logo, name, link, or layout controls) -->
-      <div id="ad-customer-header" style="background:linear-gradient(135deg,#064e3b 0%,#065f46 55%,#047857 100%);color:#ffffff;padding:1.05rem 1rem 0.9rem;text-align:center;flex-shrink:0;box-shadow:0 4px 12px rgba(2,44,34,0.18);">
+      <div id="ad-customer-header" style="background:linear-gradient(135deg,var(--emerald-900) 0%,var(--emerald-800) 55%,var(--emerald-700) 100%);color:#ffffff;padding:1.05rem 1rem 0.9rem;text-align:center;flex-shrink:0;box-shadow:0 4px 12px rgba(2,44,34,0.18);">
         <h2 id="ad-display-title" style="margin:0;font-size:1.28rem;font-weight:900;letter-spacing:-0.02em;">Available Items For Sale</h2>
         <p id="ad-display-subtitle" style="margin:0.2rem 0 0;font-size:0.76rem;color:#d1fae5;">Scroll down to browse items</p>
       </div>
@@ -995,7 +1071,7 @@
   </div>
 
   <!-- ==================== MODAL: FULL-SCREEN SINGLE ITEM VIEW ==================== -->
-  <div id="ad-item-detail-modal" class="hidden modal-backdrop" style="z-index:88;padding:0;background:#064e3b;align-items:stretch;justify-content:center;">
+  <div id="ad-item-detail-modal" class="hidden modal-backdrop" style="z-index:88;padding:0;background:var(--emerald-900);align-items:stretch;justify-content:center;">
     <div style="background:#f8fafc;width:100%;max-width:760px;height:100%;height:100dvh;max-height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;">
       <!-- Top Safe-Area Clearance Row -->
       <div style="width:100%;height:max(calc(env(safe-area-inset-top, 0px) + 1rem), 4.25rem);background:#064e3b;flex-shrink:0;"></div>
@@ -1632,6 +1708,110 @@
       document.title = `${appName} — Offline Seller`;
       const metaTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
       if (metaTitle) metaTitle.setAttribute('content', appName);
+      const pv = document.getElementById('appearance-preview-name');
+      if (pv) pv.textContent = appName;
+      applyAppearanceBranding();
+    }
+
+    const THEME_PRESETS = {
+      emerald:  { e950:'#022c22', e900:'#064e3b', e800:'#065f46', e700:'#047857', e600:'#059669', e500:'#10b981', e100:'#d1fae5', e50:'#ecfdf5', glow:'rgba(16,185,129,0.09)' },
+      ocean:    { e950:'#172554', e900:'#1e3a8a', e800:'#1e40af', e700:'#1d4ed8', e600:'#2563eb', e500:'#3b82f6', e100:'#dbeafe', e50:'#eff6ff', glow:'rgba(59,130,246,0.10)' },
+      royal:    { e950:'#2e1065', e900:'#4c1d95', e800:'#5b21b6', e700:'#6d28d9', e600:'#7c3aed', e500:'#8b5cf6', e100:'#ede9fe', e50:'#f5f3ff', glow:'rgba(139,92,246,0.10)' },
+      burgundy: { e950:'#500724', e900:'#831843', e800:'#9d174d', e700:'#be185d', e600:'#db2777', e500:'#ec4899', e100:'#fce7f3', e50:'#fdf2f8', glow:'rgba(219,39,119,0.09)' },
+      amber:    { e950:'#451a03', e900:'#78350f', e800:'#92400e', e700:'#b45309', e600:'#d97706', e500:'#f59e0b', e100:'#fef3c7', e50:'#fffbeb', glow:'rgba(245,158,11,0.10)' },
+      coral:    { e950:'#431407', e900:'#7c2d12', e800:'#9a3412', e700:'#c2410c', e600:'#ea580c', e500:'#f97316', e100:'#ffedd5', e50:'#fff7ed', glow:'rgba(234,88,12,0.10)' },
+      teal:     { e950:'#042f2e', e900:'#134e4a', e800:'#115e59', e700:'#0f766e', e600:'#0d9488', e500:'#14b8a6', e100:'#ccfbf1', e50:'#f0fdfa', glow:'rgba(20,184,166,0.10)' },
+      slate:    { e950:'#020617', e900:'#0f172a', e800:'#1e293b', e700:'#334155', e600:'#475569', e500:'#64748b', e100:'#e2e8f0', e50:'#f8fafc', glow:'rgba(71,85,105,0.10)' }
+    };
+
+    const TITLE_FONTS = {
+      modern:    '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif',
+      classic:   'Georgia, "Times New Roman", "Palatino Linotype", serif',
+      editorial: '"Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif',
+      rounded:   '"SF Pro Rounded", "Nunito", "Trebuchet MS", "Arial Rounded MT Bold", sans-serif',
+      bold:      '"Impact", "Arial Narrow", "Franklin Gothic Medium", sans-serif',
+      mono:      'ui-monospace, "SF Mono", "Courier New", monospace'
+    };
+
+    const TITLE_STYLES = {
+      normal:       { fontStyle:'normal', textTransform:'none', fontVariant:'normal', letterSpacing:'-0.02em', textShadow:'none' },
+      italic:       { fontStyle:'italic', textTransform:'none', fontVariant:'normal', letterSpacing:'0.01em', textShadow:'none' },
+      uppercase:    { fontStyle:'normal', textTransform:'uppercase', fontVariant:'normal', letterSpacing:'0.08em', textShadow:'none' },
+      smallcaps:    { fontStyle:'normal', textTransform:'none', fontVariant:'small-caps', letterSpacing:'0.06em', textShadow:'none' },
+      shadow:       { fontStyle:'normal', textTransform:'none', fontVariant:'normal', letterSpacing:'-0.01em', textShadow:'0 3px 10px rgba(0,0,0,0.38)' },
+      'italic-upper':{ fontStyle:'italic', textTransform:'uppercase', fontVariant:'normal', letterSpacing:'0.09em', textShadow:'0 2px 6px rgba(0,0,0,0.25)' }
+    };
+
+    function getSavedAppearance() {
+      let theme = 'emerald', titleFont = 'modern', titleStyle = 'normal';
+      if (typeof appState !== 'undefined' && appState && appState.settings) {
+        if (THEME_PRESETS[appState.settings.theme]) theme = appState.settings.theme;
+        if (TITLE_FONTS[appState.settings.titleFont]) titleFont = appState.settings.titleFont;
+        if (TITLE_STYLES[appState.settings.titleStyle]) titleStyle = appState.settings.titleStyle;
+      } else {
+        const pub = readJsonLS(PUBLIC_CATALOG_KEY);
+        if (pub) {
+          if (THEME_PRESETS[pub.theme]) theme = pub.theme;
+          if (TITLE_FONTS[pub.titleFont]) titleFont = pub.titleFont;
+          if (TITLE_STYLES[pub.titleStyle]) titleStyle = pub.titleStyle;
+        }
+      }
+      return { theme, titleFont, titleStyle };
+    }
+
+    function applyAppearanceBranding(override) {
+      const saved = getSavedAppearance();
+      const themeKey = (override && THEME_PRESETS[override.theme]) ? override.theme : saved.theme;
+      const fontKey = (override && TITLE_FONTS[override.titleFont]) ? override.titleFont : saved.titleFont;
+      const styleKey = (override && TITLE_STYLES[override.titleStyle]) ? override.titleStyle : saved.titleStyle;
+
+      const p = THEME_PRESETS[themeKey] || THEME_PRESETS.emerald;
+      const r = document.documentElement.style;
+      r.setProperty('--emerald-950', p.e950);
+      r.setProperty('--emerald-900', p.e900);
+      r.setProperty('--emerald-800', p.e800);
+      r.setProperty('--emerald-700', p.e700);
+      r.setProperty('--emerald-600', p.e600);
+      r.setProperty('--emerald-500', p.e500);
+      r.setProperty('--emerald-100', p.e100);
+      r.setProperty('--emerald-50', p.e50);
+      r.setProperty('--theme-glow', p.glow);
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', p.e800);
+
+      const ff = TITLE_FONTS[fontKey] || TITLE_FONTS.modern;
+      const st = TITLE_STYLES[styleKey] || TITLE_STYLES.normal;
+      ['header-stall-name', 'ad-display-title', 'appearance-preview-name', 'pin-vault-brand-label'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.fontFamily = ff;
+        el.style.fontStyle = st.fontStyle;
+        el.style.textTransform = st.textTransform;
+        el.style.fontVariant = st.fontVariant;
+        el.style.letterSpacing = st.letterSpacing;
+        el.style.textShadow = st.textShadow;
+      });
+
+      document.querySelectorAll('#theme-swatch-row .theme-swatch').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === themeKey);
+      });
+    }
+
+    function previewThemeChoice(themeKey) {
+      const sel = document.getElementById('setting-theme');
+      if (sel) sel.value = themeKey;
+      previewAppearanceSettings();
+    }
+
+    function previewAppearanceSettings() {
+      const theme = document.getElementById('setting-theme')?.value || 'emerald';
+      const titleFont = document.getElementById('setting-title-font')?.value || 'modern';
+      const titleStyle = document.getElementById('setting-title-style')?.value || 'normal';
+      const nameVal = (document.getElementById('setting-stall-name')?.value || '').trim() || getCurrentAppName();
+      const pv = document.getElementById('appearance-preview-name');
+      if (pv) pv.textContent = nameVal;
+      applyAppearanceBranding({ theme, titleFont, titleStyle });
     }
 
     function initLockScreen() {
@@ -2665,10 +2845,10 @@
       currentAdColumns = 2;
       document.getElementById('ad-seller-toolbar').classList.toggle('hidden', adCustomerOnlyMode);
       const adModal = document.getElementById('ad-display-modal');
-      if (adModal) adModal.style.background = adCustomerOnlyMode ? '#064e3b' : '#0f172a';
+      if (adModal) adModal.style.background = adCustomerOnlyMode ? 'var(--emerald-900)' : '#0f172a';
       const topClr = document.getElementById('ad-top-clearance');
       if (topClr) {
-        topClr.style.background = adCustomerOnlyMode ? '#064e3b' : '#0f172a';
+        topClr.style.background = adCustomerOnlyMode ? 'var(--emerald-900)' : '#0f172a';
         topClr.style.height = adCustomerOnlyMode ? 'env(safe-area-inset-top, 0px)' : 'max(calc(env(safe-area-inset-top, 0px) + 1.25rem), 4.5rem)';
       }
       const custHeader = document.getElementById('ad-customer-header');
@@ -3074,6 +3254,9 @@
     function openBuyerPreview() {
       const snap = activeKey ? {
         stallName: appState.settings.stallName || 'Pocket Stall',
+        theme: appState.settings.theme || 'emerald',
+        titleFont: appState.settings.titleFont || 'modern',
+        titleStyle: appState.settings.titleStyle || 'normal',
         currency: appState.settings.currency || 'R',
         products: appState.products
       } : (readJsonLS(PUBLIC_CATALOG_KEY) || { stallName: 'Pocket Stall', currency: 'R', products: [] });
@@ -3186,6 +3369,13 @@
       if (su) su.value = appState.settings.supabaseUrl || '';
       if (sk) sk.value = appState.settings.supabaseAnonKey || '';
       if (vb) vb.value = appState.settings.publicViewerBaseUrl || '';
+      const th = document.getElementById('setting-theme');
+      const tf = document.getElementById('setting-title-font');
+      const ts = document.getElementById('setting-title-style');
+      if (th) th.value = THEME_PRESETS[appState.settings.theme] ? appState.settings.theme : 'emerald';
+      if (tf) tf.value = TITLE_FONTS[appState.settings.titleFont] ? appState.settings.titleFont : 'modern';
+      if (ts) ts.value = TITLE_STYLES[appState.settings.titleStyle] ? appState.settings.titleStyle : 'normal';
+      applyAppearanceBranding();
       updateSupabaseStatusUI();
     }
     async function saveStallSettings() {
@@ -3201,6 +3391,13 @@
       if (su) appState.settings.supabaseUrl = su.value.trim().replace(/\/+$/, '');
       if (sk) appState.settings.supabaseAnonKey = sk.value.trim();
       if (vb) appState.settings.publicViewerBaseUrl = vb.value.trim().replace(/\/+$/, '');
+      const th = document.getElementById('setting-theme');
+      const tf = document.getElementById('setting-title-font');
+      const ts = document.getElementById('setting-title-style');
+      if (th && THEME_PRESETS[th.value]) appState.settings.theme = th.value;
+      if (tf && TITLE_FONTS[tf.value]) appState.settings.titleFont = tf.value;
+      if (ts && TITLE_STYLES[ts.value]) appState.settings.titleStyle = ts.value;
+      applyAppearanceBranding();
       await persistVault();
       renderAll();
       showToast('✓ Stall settings saved');
@@ -3354,6 +3551,9 @@
       }
       if (!base) return '';
       const params = new URLSearchParams({ ad: appState.settings.adSlug });
+      if (appState.settings.theme && appState.settings.theme !== 'emerald') params.set('t', appState.settings.theme);
+      if (appState.settings.titleFont && appState.settings.titleFont !== 'modern') params.set('f', appState.settings.titleFont);
+      if (appState.settings.titleStyle && appState.settings.titleStyle !== 'normal') params.set('s', appState.settings.titleStyle);
       if (!DEFAULT_SUPABASE_URL) {
         params.set('sb', b64UrlEncode(JSON.stringify({ u: url, k: key })));
       }
@@ -3627,12 +3827,18 @@
         }
       }
 
+      const pubParams = new URLSearchParams(location.search);
+      applyAppearanceBranding({
+        theme: pubParams.get('t') || undefined,
+        titleFont: pubParams.get('f') || undefined,
+        titleStyle: pubParams.get('s') || undefined
+      });
       document.getElementById('ad-seller-toolbar').classList.add('hidden');
       const adModal = document.getElementById('ad-display-modal');
-      if (adModal) adModal.style.background = '#064e3b';
+      if (adModal) adModal.style.background = 'var(--emerald-900)';
       const topClr = document.getElementById('ad-top-clearance');
       if (topClr) {
-        topClr.style.background = '#064e3b';
+        topClr.style.background = 'var(--emerald-900)';
         topClr.style.height = 'env(safe-area-inset-top, 0px)';
       }
       const custHeader = document.getElementById('ad-customer-header');
