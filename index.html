@@ -279,8 +279,52 @@
 
     .product-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 0.75rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+    .product-grid.stall-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+    .product-grid.stall-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.42rem; }
+    .product-grid.stall-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.32rem; }
+
+    /* Compact card sizing for 2, 3, and 4 columns on mobile */
+    .product-grid.stall-cols-2 .product-media { aspect-ratio: 1 / 1; }
+    .product-grid.stall-cols-2 .product-body { padding: 0.55rem; gap: 0.32rem; }
+    .product-grid.stall-cols-2 .product-card-actions { gap: 0.28rem; }
+    .product-grid.stall-cols-2 .btn-cash, .product-grid.stall-cols-2 .btn-plus, .product-grid.stall-cols-2 .btn-edit-sm, .product-grid.stall-cols-2 .btn-del-sm { font-size: 0.69rem; padding: 0.38rem 0.3rem; }
+
+    .product-grid.stall-cols-3 .product-card { border-radius: 0.75rem; }
+    .product-grid.stall-cols-3 .product-media { aspect-ratio: 1 / 1; }
+    .product-grid.stall-cols-3 .product-body { padding: 0.38rem; gap: 0.24rem; }
+    .product-grid.stall-cols-3 .product-title { font-size: 0.72rem; }
+    .product-grid.stall-cols-3 .product-cat, .product-grid.stall-cols-3 .product-meta { font-size: 0.6rem; }
+    .product-grid.stall-cols-3 .product-price { font-size: 0.8rem; }
+    .product-grid.stall-cols-3 .pill { font-size: 0.55rem; padding: 0.08rem 0.3rem; }
+    .product-grid.stall-cols-3 .fresh-badge { font-size: 0.52rem; padding: 0.1rem 0.28rem; top: 0.25rem; left: 0.25rem; }
+    .product-grid.stall-cols-3 .product-actions, .product-grid.stall-cols-3 button { font-size: 0.6rem; padding: 0.26rem 0.22rem; }
+
+    .product-grid.stall-cols-4 .product-card { border-radius: 0.6rem; }
+    .product-grid.stall-cols-4 .product-media { aspect-ratio: 1 / 1; }
+    .product-grid.stall-cols-4 .product-body { padding: 0.28rem; gap: 0.18rem; }
+    .product-grid.stall-cols-4 .product-title { font-size: 0.62rem; line-height: 1.15; }
+    .product-grid.stall-cols-4 .product-cat, .product-grid.stall-cols-4 .product-meta { display: none; }
+    .product-grid.stall-cols-4 .product-price { font-size: 0.68rem; }
+    .product-grid.stall-cols-4 .pill { font-size: 0.5rem; padding: 0.06rem 0.22rem; }
+    .product-grid.stall-cols-4 .fresh-badge { display: none; }
+    .product-grid.stall-cols-4 button { font-size: 0.55rem; padding: 0.22rem 0.16rem; }
+
+    .stall-cols-switch {
+      display: inline-flex; align-items: center; gap: 0.15rem;
+      background: #e2e8f0; border: 1px solid #cbd5e1;
+      border-radius: 0.65rem; padding: 0.16rem;
+    }
+    .stall-cols-btn {
+      padding: 0.28rem 0.52rem; border-radius: 0.5rem;
+      font-size: 0.7rem; font-weight: 800; color: #475569;
+      background: transparent; border: none; cursor: pointer;
+    }
+    .stall-cols-btn.active {
+      background: #ffffff; color: #0f172a;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
     }
 
     .product-card {
@@ -828,13 +872,18 @@
       </div>
       <div class="toolbar">
         <div class="filter-pills" id="stall-category-pills"></div>
-        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem;">
+          <div class="stall-cols-switch" role="group" aria-label="Items per row">
+            <button type="button" id="stall-cols-btn-2" class="stall-cols-btn active" onclick="setStallGridColumns(2)" title="2 items per row">2/row</button>
+            <button type="button" id="stall-cols-btn-3" class="stall-cols-btn" onclick="setStallGridColumns(3)" title="3 items per row">3/row</button>
+            <button type="button" id="stall-cols-btn-4" class="stall-cols-btn" onclick="setStallGridColumns(4)" title="4 items per row">4/row</button>
+          </div>
           <button type="button" onclick="openQuickDropModal()" class="btn-primary">📸 Quick-Drop (10s)</button>
           <button type="button" id="clear-all-stock-btn" onclick="openModal('clear-stock-modal')" class="hidden btn-danger">🗑 Clear All</button>
         </div>
       </div>
 
-      <div id="stall-product-grid" class="product-grid"></div>
+      <div id="stall-product-grid" class="product-grid stall-cols-2"></div>
     </section>
 
     <!-- ==================== TAB 2: ORDERS & IOUs ==================== -->
@@ -862,7 +911,10 @@
         <div class="panel-card">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
             <h2 style="margin:0;font-size:0.95rem;font-weight:800;">👥 Repeat-Buyer Directory</h2>
+            <div style="display:flex;align-items:center;gap:0.35rem;">
             <span id="regulars-count-pill" class="pill pill-emerald">0 buyers</span>
+            <button type="button" onclick="syncBuyerInquiriesFromSupabase(true)" class="btn-secondary" style="padding:0.25rem 0.52rem;font-size:0.7rem;" title="Sync new WhatsApp / Email buyers">🔄 Sync</button>
+          </div>
           </div>
           <div id="regulars-directory" style="display:flex;flex-direction:column;gap:0.55rem;"></div>
         </div>
@@ -1939,7 +1991,8 @@
       if (countdownTimer) clearInterval(countdownTimer);
       countdownTimer = setInterval(() => {
         if (!document.getElementById('panel-stall').classList.contains('hidden')) {
-          renderStallGrid();
+          applyStallGridColumnsUI();
+      renderStallGrid();
         }
       }, 60000);
     }
@@ -2359,6 +2412,7 @@
         if (btn) btn.classList.toggle('active', k === tab);
       });
       if (tab === 'settings' || tab === 'summary') populateSettings();
+      if (tab === 'regulars') syncBuyerInquiriesFromSupabase(false);
     }
 
     function getEffectiveBroadcastWording() {
@@ -2417,6 +2471,31 @@
       if (stockLbl) {
         stockLbl.textContent = eff === 'services' ? 'Availability / Rate' : (eff === 'both' ? 'Qty / Rate' : 'Stock Qty');
       }
+    }
+
+    let currentStallColumns = (() => {
+      try {
+        const v = Number(localStorage.getItem('pocket_stall_grid_cols') || '2');
+        return [2, 3, 4].includes(v) ? v : 2;
+      } catch (e) { return 2; }
+    })();
+
+    function applyStallGridColumnsUI() {
+      const grid = document.getElementById('stall-product-grid');
+      if (grid) {
+        grid.classList.remove('stall-cols-2', 'stall-cols-3', 'stall-cols-4');
+        grid.classList.add(`stall-cols-${currentStallColumns}`);
+      }
+      [2, 3, 4].forEach(n => {
+        const b = document.getElementById(`stall-cols-btn-${n}`);
+        if (b) b.classList.toggle('active', currentStallColumns === n);
+      });
+    }
+
+    function setStallGridColumns(n) {
+      currentStallColumns = [2, 3, 4].includes(Number(n)) ? Number(n) : 2;
+      try { localStorage.setItem('pocket_stall_grid_cols', String(currentStallColumns)); } catch (e) {}
+      applyStallGridColumnsUI();
     }
 
     function renderAll() {
@@ -2950,19 +3029,34 @@
        ========================================================================== */
     function getRegularsDirectory() {
       const map = new Map();
-      appState.orders.forEach(o => {
+      (appState.orders || []).forEach(o => {
         const name = (o.buyerName || '').trim();
         if (!name || name === 'Walk-in Cash') return;
         const key = name.toLowerCase();
-        if (!map.has(key)) map.set(key, { name, phone: o.buyerPhone || '', count: 0, spent: 0, iou: 0, lastAt: 0 });
+        if (!map.has(key)) map.set(key, { name, phone: o.buyerPhone || '', email: '', count: 0, spent: 0, iou: 0, lastAt: 0, source: '', lastSummary: '' });
         const b = map.get(key);
         if (!b.phone && o.buyerPhone) b.phone = o.buyerPhone;
         b.count += 1;
         if (o.status === 'paid') b.spent += o.total;
         if (o.status === 'iou') b.iou += o.total;
-        b.lastAt = Math.max(b.lastAt, o.timestamp);
+        b.lastAt = Math.max(b.lastAt, o.timestamp || 0);
       });
-      return Array.from(map.values()).sort((a, b) => b.count - a.count || b.lastAt - a.lastAt);
+      (appState.regulars || []).forEach(r => {
+        const name = (r.name || r.contact || '').trim();
+        if (!name) return;
+        const key = (r.name || r.contact).trim().toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, { name, phone: r.phone || '', email: r.email || '', count: 0, spent: 0, iou: 0, lastAt: 0, source: r.channel || '', lastSummary: r.lastSummary || '' });
+        }
+        const b = map.get(key);
+        if (!b.phone && r.phone) b.phone = r.phone;
+        if (!b.email && r.email) b.email = r.email;
+        b.count += Number(r.inquiries || 1);
+        b.source = r.channel || b.source;
+        if (r.lastSummary && (r.lastAt || 0) >= b.lastAt) b.lastSummary = r.lastSummary;
+        b.lastAt = Math.max(b.lastAt, r.lastAt || 0);
+      });
+      return Array.from(map.values()).sort((a, b) => b.lastAt - a.lastAt || b.count - a.count);
     }
 
     function renderRegularsAndBroadcast() {
@@ -2974,11 +3068,18 @@
       } else {
         dir.innerHTML = buyers.map(b => `
           <div style="padding:0.65rem 0.75rem;border-radius:0.85rem;background:var(--surface-muted);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-            <div>
-              <div style="font-weight:800;font-size:0.85rem;">${escapeHtml(b.name)}</div>
-              <div style="font-size:0.72rem;color:var(--text-muted);">${b.count} order${b.count === 1 ? '' : 's'} · Paid ${fmtMoney(b.spent)}${b.iou > 0 ? ` · <strong style="color:#be123c;">Owes ${fmtMoney(b.iou)}</strong>` : ''}</div>
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:0.85rem;display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
+                <span>${escapeHtml(b.name)}</span>
+                ${b.source ? `<span class="pill ${b.source === 'email' ? 'pill-slate' : 'pill-emerald'}" style="font-size:0.62rem;padding:0.08rem 0.4rem;">${b.source === 'email' ? '✉️ Email' : '💬 WhatsApp'}</span>` : ''}
+              </div>
+              <div style="font-size:0.72rem;color:var(--text-muted);">${b.count} order${b.count === 1 ? '' : 's'}${b.spent > 0 ? ` · Paid ${fmtMoney(b.spent)}` : ''}${b.iou > 0 ? ` · <strong style="color:#be123c;">Owes ${fmtMoney(b.iou)}</strong>` : ''}</div>
+              ${b.lastSummary ? `<div style="font-size:0.68rem;color:#475569;margin-top:0.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;">${escapeHtml(b.lastSummary)}</div>` : ''}
             </div>
-            ${b.phone ? `<button type="button" class="btn-whatsapp" style="padding:0.35rem 0.6rem;font-size:0.7rem;" onclick="openWhatsAppToPhone('${escapeHtml(b.phone)}')">💬 Ping</button>` : ''}
+            <div style="display:flex;gap:0.3rem;flex-shrink:0;">
+              ${b.phone ? `<button type="button" class="btn-whatsapp" style="padding:0.35rem 0.6rem;font-size:0.7rem;" onclick="openWhatsAppToPhone('${escapeHtml(b.phone)}')">💬 Ping</button>` : ''}
+              ${b.email ? `<a href="mailto:${escapeHtml(b.email)}" class="btn-secondary" style="padding:0.35rem 0.6rem;font-size:0.7rem;text-decoration:none;">✉️ Email</a>` : ''}
+            </div>
           </div>
         `).join('');
       }
@@ -3355,11 +3456,161 @@
         if (areaVal) lines.push(`Area / Suburb: ${areaVal}`);
         if (urgVal) lines.push(`When needed: ${urgVal}`);
       }
+      const bName = (document.getElementById('buyer-order-name')?.value || '').trim();
+      const bContact = (document.getElementById('buyer-order-contact')?.value || '').trim();
+      if (bName || bContact) {
+        lines.push('');
+        if (bName) lines.push(`Name: ${bName}`);
+        if (bContact) lines.push(`Contact: ${bContact}`);
+      }
       if (!hasQuote) {
         lines.push('');
         lines.push(`Estimated Total: ${curr}${totalPrice.toFixed(2)}`);
       }
       return `https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
+    }
+
+    function buildBuyerEmailOrderUrl(email, storeTitle, curr) {
+      if (!email) return '';
+      const { entries, totalPrice } = getBuyerBasketSummary();
+      if (entries.length === 0) return `mailto:${email}`;
+      const subj = `Order / Inquiry — ${storeTitle || 'Store'}`;
+      const lines = [`Hi, I would like to place an order / inquiry:`, ''];
+      entries.forEach(e => {
+        if (isServiceItem(e.item)) {
+          lines.push(`• ${e.item.name} (${formatAdItemPrice(e.item, curr)})`);
+        } else {
+          lines.push(`• ${e.qty}x ${e.item.name} (${curr}${e.unit.toFixed(2)} each) = ${curr}${e.line.toFixed(2)}`);
+        }
+      });
+      const bName = (document.getElementById('buyer-order-name')?.value || '').trim();
+      const bContact = (document.getElementById('buyer-order-contact')?.value || '').trim();
+      const areaVal = (document.getElementById('buyer-inquiry-area')?.value || '').trim();
+      const urgVal = (document.getElementById('buyer-inquiry-urgency')?.value || '').trim();
+      if (bName || bContact || areaVal || urgVal) lines.push('');
+      if (bName) lines.push(`Name: ${bName}`);
+      if (bContact) lines.push(`Contact: ${bContact}`);
+      if (areaVal) lines.push(`Area / Suburb: ${areaVal}`);
+      if (urgVal) lines.push(`When needed: ${urgVal}`);
+      if (!entries.some(e => isServiceItem(e.item) && (e.item.rateType === 'quote' || Number(e.item.price || 0) <= 0))) {
+        lines.push('', `Estimated Total: ${curr}${totalPrice.toFixed(2)}`);
+      }
+      return `mailto:${email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(lines.join('\n'))}`;
+    }
+
+    function saveRegularLocally(entry) {
+      if (!appState) return;
+      if (!Array.isArray(appState.regulars)) appState.regulars = [];
+      const rawName = (entry.name || '').trim();
+      const rawContact = (entry.contact || '').trim();
+      const isEmail = rawContact.includes('@');
+      const key = (rawName || rawContact).toLowerCase();
+      if (!key) return;
+      let existing = appState.regulars.find(r => ((r.name || r.contact || '').trim().toLowerCase() === key));
+      if (!existing) {
+        existing = {
+          id: uid(),
+          name: rawName || rawContact,
+          phone: isEmail ? '' : rawContact,
+          email: isEmail ? rawContact : '',
+          channel: entry.channel || 'whatsapp',
+          inquiries: 0,
+          lastSummary: '',
+          lastAt: 0
+        };
+        appState.regulars.unshift(existing);
+      } else {
+        if (rawName && existing.name === existing.phone) existing.name = rawName;
+        if (rawContact) {
+          if (isEmail) existing.email = rawContact;
+          else existing.phone = rawContact;
+        }
+        if (entry.channel) existing.channel = entry.channel;
+      }
+      existing.inquiries = Number(existing.inquiries || 0) + 1;
+      if (entry.summary) existing.lastSummary = entry.summary;
+      existing.lastAt = entry.createdAt || Date.now();
+    }
+
+    function recordBuyerOrderInquiry(channel) {
+      const bName = (document.getElementById('buyer-order-name')?.value || '').trim();
+      const bContact = (document.getElementById('buyer-order-contact')?.value || '').trim();
+      const { entries, totalPrice } = getBuyerBasketSummary();
+      if (!bName && !bContact) return;
+      const summary = entries.map(e => `${e.qty}x ${e.item.name}`).join(', ');
+
+      // If seller is testing inside the unlocked app, save locally right away
+      if (typeof activeKey !== 'undefined' && activeKey && !new URLSearchParams(location.search).has('ad')) {
+        saveRegularLocally({ name: bName, contact: bContact, channel, summary, createdAt: Date.now() });
+        persistVault().then(() => renderRegularsAndBroadcast());
+        return;
+      }
+
+      // On the live public buyer link (?ad=<slug>), submit silently to Supabase queue
+      const slug = new URLSearchParams(location.search).get('ad');
+      const { url, key } = getActiveSupabaseConfig();
+      if (!slug || !url || !key) return;
+      fetch(`${url.replace(/\/+$/, '')}/rest/v1/rpc/submit_buyer_inquiry`, {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': key,
+          'Authorization': `Bearer ${key}`
+        },
+        body: JSON.stringify({
+          p_slug: slug,
+          p_buyer_name: bName || bContact,
+          p_buyer_contact: bContact,
+          p_channel: channel === 'email' ? 'email' : 'whatsapp',
+          p_order_summary: summary,
+          p_estimated_total: Number(totalPrice || 0)
+        })
+      }).catch(() => {});
+    }
+
+    async function syncBuyerInquiriesFromSupabase(manual = false) {
+      if (!activeKey || !appState || !appState.settings) return;
+      const { url, key } = getActiveSupabaseConfig();
+      const slug = appState.settings.adSlug;
+      const token = appState.settings.adOwnerToken;
+      if (!url || !key || !slug || !token) {
+        if (manual) showToast('Publish your live ad link first to sync buyers.');
+        return;
+      }
+      try {
+        const rows = await callSupabaseRpc(url.replace(/\/+$/, ''), key, 'get_buyer_inquiries', {
+          p_slug: slug,
+          p_owner_token: token
+        });
+        if (!Array.isArray(rows) || rows.length === 0) {
+          if (manual) showToast('No new WhatsApp / Email buyers yet.');
+          return;
+        }
+        let added = 0;
+        for (const r of rows) {
+          saveRegularLocally({
+            name: r.buyer_name || '',
+            contact: r.buyer_contact || '',
+            channel: r.channel || 'whatsapp',
+            summary: r.order_summary || '',
+            createdAt: r.created_at ? Date.parse(r.created_at) : Date.now()
+          });
+          added++;
+          try {
+            await callSupabaseRpc(url.replace(/\/+$/, ''), key, 'delete_buyer_inquiry', {
+              p_slug: slug,
+              p_owner_token: token,
+              p_id: r.id
+            });
+          } catch (delErr) {}
+        }
+        await persistVault();
+        renderRegularsAndBroadcast();
+        showToast(`✓ Added ${added} buyer${added === 1 ? '' : 's'} to Regulars!`);
+      } catch (e) {
+        if (manual) showToast('Run the updated supabase-setup.sql to enable buyer sync.');
+      }
     }
 
     function renderAdCardBasketHtml(p) {
@@ -3415,18 +3666,26 @@
         if (waPhone) {
           const waUrl = buildBuyerWhatsAppOrderUrl(waPhone, title, curr);
           const waLabel = entries.length > 0 ? `💬 Order on WhatsApp (${totalQty})` : '💬 WhatsApp';
-          btns.push(`<a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:140px;text-align:center;text-decoration:none;background:#16a34a;color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">${waLabel}</a>`);
+          btns.push(`<a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" onclick="recordBuyerOrderInquiry('whatsapp')" style="flex:1;min-width:140px;text-align:center;text-decoration:none;background:#16a34a;color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">${waLabel}</a>`);
         }
       }
       if (email) {
-        btns.push(`<a href="mailto:${escapeHtml(email)}" style="flex:1;min-width:120px;text-align:center;text-decoration:none;background:var(--emerald-800);color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">✉️ ${escapeHtml(email)}</a>`);
+        const mailUrl = buildBuyerEmailOrderUrl(email, title, curr); btns.push(`<a href="${escapeHtml(mailUrl)}" onclick="recordBuyerOrderInquiry('email')" style="flex:1;min-width:120px;text-align:center;text-decoration:none;background:var(--emerald-800);color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">✉️ ${entries.length > 0 ? `Email Order (${totalQty})` : escapeHtml(email)}</a>`);
       }
 
       const hasSvc = entries.some(e => isServiceItem(e.item));
       const hasQuote = entries.some(e => isServiceItem(e.item) && (e.item.rateType === 'quote' || Number(e.item.price || 0) <= 0));
+      const savedBuyerName = (document.getElementById('buyer-order-name')?.value || '');
+      const savedBuyerContact = (document.getElementById('buyer-order-contact')?.value || '');
       const savedArea = (document.getElementById('buyer-inquiry-area')?.value || '');
       const savedUrg = (document.getElementById('buyer-inquiry-urgency')?.value || 'ASAP');
-      const inquiryRow = (entries.length > 0 && hasSvc)
+      const buyerDetailsRow = entries.length > 0
+        ? `<div class="ad-inquiry-row">
+             <input id="buyer-order-name" type="text" class="ad-inquiry-input" placeholder="Your name (to save order)" value="${escapeHtml(savedBuyerName)}" oninput="refreshBuyerWaHrefOnly()" />
+             <input id="buyer-order-contact" type="text" class="ad-inquiry-input" placeholder="Your phone or email" value="${escapeHtml(savedBuyerContact)}" oninput="refreshBuyerWaHrefOnly()" />
+           </div>`
+        : '';
+      const inquiryRow = buyerDetailsRow + ((entries.length > 0 && hasSvc)
         ? `<div class="ad-inquiry-row">
              <input id="buyer-inquiry-area" type="text" class="ad-inquiry-input" placeholder="Your suburb / area" value="${escapeHtml(savedArea)}" oninput="refreshBuyerWaHrefOnly()" />
              <select id="buyer-inquiry-urgency" class="ad-inquiry-input" onchange="refreshBuyerWaHrefOnly()">
@@ -3436,7 +3695,7 @@
                <option value="Just quoting" ${savedUrg === 'Just quoting' ? 'selected' : ''}>Just quoting</option>
              </select>
            </div>`
-        : '';
+        : '');
       const totalLabel = hasQuote ? 'Quote on WhatsApp' : `${escapeHtml(curr)}${totalPrice.toFixed(2)}`;
       const basketBar = entries.length > 0
         ? `<div class="ad-basket-bar">
@@ -3489,6 +3748,13 @@
       document.querySelectorAll('#ad-contact-footer a[href*="wa.me"], #ad-detail-contact-footer a[href*="wa.me"]').forEach(a => {
         a.href = url;
       });
+      const em = (currentAdContact.email || '').trim();
+      if (em) {
+        const mUrl = buildBuyerEmailOrderUrl(em, currentAdContact.title || 'your business', currentAdContact.currency || 'R');
+        document.querySelectorAll('#ad-contact-footer a[href^="mailto:"], #ad-detail-contact-footer a[href^="mailto:"]').forEach(a => {
+          a.href = mUrl;
+        });
+      }
     }
 
     function clearBuyerBasket() {
