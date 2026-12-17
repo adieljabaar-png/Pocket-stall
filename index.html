@@ -625,6 +625,97 @@
       background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-800) 55%, var(--emerald-700) 100%);
       box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.28);
     }
+  
+    .ad-card.in-basket {
+      border-color: var(--emerald-600) !important;
+      box-shadow: 0 0 0 2px var(--emerald-100), 0 8px 18px -6px rgba(15, 23, 42, 0.14);
+    }
+    .ad-basket-row {
+      margin-top: 0.45rem;
+      padding-top: 0.42rem;
+      border-top: 1px dashed #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .ad-basket-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .ad-card.in-basket .ad-basket-label { color: var(--emerald-800); }
+    .ad-basket-check {
+      width: 1.05rem;
+      height: 1.05rem;
+      accent-color: var(--emerald-600);
+      cursor: pointer;
+      margin: 0;
+    }
+    .ad-basket-qty {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-100);
+      border-radius: 999px;
+      padding: 0.1rem 0.2rem;
+    }
+    .ad-qty-btn {
+      width: 1.35rem;
+      height: 1.35rem;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-size: 0.85rem;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .ad-qty-val {
+      min-width: 1.15rem;
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--emerald-900);
+      font-variant-numeric: tabular-nums;
+    }
+    .ad-basket-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-100);
+      border-radius: 0.65rem;
+      padding: 0.4rem 0.65rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--emerald-900);
+    }
+    .ad-basket-clear {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      border-radius: 999px;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -2875,6 +2966,159 @@
       closeModal('ad-display-modal');
     }
 
+    let buyerBasket = {};
+    let currentAdContact = { phone: '', email: '', title: 'this store', currency: 'R' };
+
+    function getAdItemKey(p) {
+      return String((p && (p.id || p.name)) || '');
+    }
+
+    function getBuyerBasketSummary() {
+      const entries = [];
+      let totalQty = 0;
+      let totalPrice = 0;
+      (lastRenderedAdItems || []).forEach(p => {
+        const key = getAdItemKey(p);
+        const rawQty = Number(buyerBasket[key] || 0);
+        if (rawQty > 0) {
+          const maxStock = Math.max(1, Number(p.stock || 0));
+          const qty = Math.min(rawQty, maxStock);
+          buyerBasket[key] = qty;
+          const unit = Number(p.price || 0);
+          const line = unit * qty;
+          entries.push({ key, item: p, qty, unit, line });
+          totalQty += qty;
+          totalPrice += line;
+        }
+      });
+      return { entries, totalQty, totalPrice };
+    }
+
+    function buildBuyerWhatsAppOrderUrl(waPhone, storeTitle, curr) {
+      if (!waPhone) return '';
+      const { entries, totalPrice } = getBuyerBasketSummary();
+      if (entries.length === 0) return `https://wa.me/${waPhone}`;
+      const lines = [
+        `Hi! I would like to place an order from ${storeTitle || 'your store'}:`,
+        ''
+      ];
+      entries.forEach(e => {
+        lines.push(`• ${e.qty}x ${e.item.name} (${curr}${e.unit.toFixed(2)} each) = ${curr}${e.line.toFixed(2)}`);
+      });
+      lines.push('');
+      lines.push(`Estimated Total: ${curr}${totalPrice.toFixed(2)}`);
+      return `https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
+    }
+
+    function renderAdCardBasketHtml(p) {
+      const key = getAdItemKey(p);
+      const safeKey = JSON.stringify(key).replace(/"/g, '&quot;');
+      const qty = Number(buyerBasket[key] || 0);
+      const checked = qty > 0;
+      const maxStock = Math.max(1, Number(p.stock || 0));
+      return `
+        <div class="ad-basket-row" onclick="event.stopPropagation();" onkeydown="event.stopPropagation();">
+          <label class="ad-basket-label">
+            <input type="checkbox" class="ad-basket-check" data-item-key="${escapeHtml(key)}" ${checked ? 'checked' : ''} onchange="toggleBuyerBasketItem(${safeKey}, this.checked)" />
+            <span>${checked ? 'In basket' : 'Add'}</span>
+          </label>
+          ${checked ? `
+            <div class="ad-basket-qty" aria-label="Quantity selector">
+              <button type="button" class="ad-qty-btn" aria-label="Decrease quantity" onclick="adjustBuyerBasketQty(${safeKey}, -1)">−</button>
+              <span class="ad-qty-val">${qty}</span>
+              <button type="button" class="ad-qty-btn" aria-label="Increase quantity" onclick="adjustBuyerBasketQty(${safeKey}, 1)" ${qty >= maxStock ? 'disabled' : ''}>+</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderAdBasketCardsUI() {
+      const listEl = document.getElementById('ad-items-scroll-list');
+      if (!listEl) return;
+      (lastRenderedAdItems || []).forEach((p, idx) => {
+        const card = listEl.querySelectorAll('.ad-card')[idx];
+        if (!card) return;
+        const key = getAdItemKey(p);
+        const inBasket = Number(buyerBasket[key] || 0) > 0;
+        card.classList.toggle('in-basket', inBasket);
+        const oldRow = card.querySelector('.ad-basket-row');
+        if (oldRow) oldRow.outerHTML = renderAdCardBasketHtml(p);
+      });
+    }
+
+    function updateAdContactFooters() {
+      const footer = document.getElementById('ad-contact-footer');
+      if (!footer) return;
+      const phoneDisplay = cleanDisplayPhone(currentAdContact.phone || '');
+      const waPhone = formatWhatsAppPhone(phoneDisplay);
+      const email = (currentAdContact.email || '').trim();
+      const curr = currentAdContact.currency || lastRenderedAdCurrency || 'R';
+      const title = currentAdContact.title || 'your store';
+      const { entries, totalQty, totalPrice } = getBuyerBasketSummary();
+
+      const btns = [];
+      if (phoneDisplay) {
+        btns.push(`<a href="tel:${escapeHtml(phoneDisplay.replace(/[^\d+]/g, ''))}" style="flex:1;min-width:120px;text-align:center;text-decoration:none;background:#0f172a;color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">📞 Call ${escapeHtml(phoneDisplay)}</a>`);
+        if (waPhone) {
+          const waUrl = buildBuyerWhatsAppOrderUrl(waPhone, title, curr);
+          const waLabel = entries.length > 0 ? `💬 Order on WhatsApp (${totalQty})` : '💬 WhatsApp';
+          btns.push(`<a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:140px;text-align:center;text-decoration:none;background:#16a34a;color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">${waLabel}</a>`);
+        }
+      }
+      if (email) {
+        btns.push(`<a href="mailto:${escapeHtml(email)}" style="flex:1;min-width:120px;text-align:center;text-decoration:none;background:var(--emerald-800);color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">✉️ ${escapeHtml(email)}</a>`);
+      }
+
+      const basketBar = entries.length > 0
+        ? `<div class="ad-basket-bar">
+             <span>🧺 ${entries.length} item${entries.length === 1 ? '' : 's'} (${totalQty} qty) · ${escapeHtml(curr)}${totalPrice.toFixed(2)}</span>
+             <button type="button" class="ad-basket-clear" onclick="clearBuyerBasket()">Clear</button>
+           </div>`
+        : '';
+
+      if (btns.length === 0) {
+        footer.innerHTML = `${basketBar}<div style="text-align:center;font-size:0.78rem;color:#64748b;">Contact seller directly to order.</div>`;
+      } else {
+        const heading = entries.length > 0 ? 'Tap WhatsApp to Send Your Basket Order' : 'Contact Seller to Order';
+        footer.innerHTML = `${basketBar}<div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;text-align:center;margin-bottom:0.45rem;">${heading}</div><div style="display:flex;flex-wrap:wrap;gap:0.45rem;">${btns.join('')}</div>`;
+      }
+
+      const detailFooter = document.getElementById('ad-detail-contact-footer');
+      if (detailFooter) detailFooter.innerHTML = footer.innerHTML;
+    }
+
+    function toggleBuyerBasketItem(itemKey, checked) {
+      if (!itemKey) return;
+      if (checked) {
+        if (!buyerBasket[itemKey] || buyerBasket[itemKey] < 1) buyerBasket[itemKey] = 1;
+      } else {
+        delete buyerBasket[itemKey];
+      }
+      renderAdBasketCardsUI();
+      updateAdContactFooters();
+    }
+
+    function adjustBuyerBasketQty(itemKey, delta) {
+      const p = (lastRenderedAdItems || []).find(x => getAdItemKey(x) === itemKey);
+      if (!p) return;
+      const maxStock = Math.max(1, Number(p.stock || 0));
+      const next = Number(buyerBasket[itemKey] || 0) + Number(delta || 0);
+      if (next <= 0) {
+        delete buyerBasket[itemKey];
+      } else {
+        buyerBasket[itemKey] = Math.min(next, maxStock);
+      }
+      renderAdBasketCardsUI();
+      updateAdContactFooters();
+    }
+
+    function clearBuyerBasket() {
+      buyerBasket = {};
+      renderAdBasketCardsUI();
+      updateAdContactFooters();
+    }
+
     function renderAdDisplayContent() {
       const snap = getAdSourceSnapshot();
       const allBtn = document.getElementById('ad-scope-all');
@@ -2903,8 +3147,9 @@
           const photoHtml = p.photoDataUrl
             ? `<img src="${p.photoDataUrl}" alt="${escapeHtml(p.name)}" />`
             : `<span style="font-size:2rem;color:#64748b;">📦</span>`;
+          const inBasket = Number(buyerBasket[getAdItemKey(p)] || 0) > 0;
           return `
-            <article class="ad-card" role="button" tabindex="0" style="cursor:pointer;" onclick="openAdItemDetail(${JSON.stringify(p.id).replace(/"/g, '&quot;')})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAdItemDetail(${JSON.stringify(p.id).replace(/"/g, '&quot;')});}">
+            <article class="ad-card${inBasket ? ' in-basket' : ''}" role="button" tabindex="0" style="cursor:pointer;" onclick="openAdItemDetail(${JSON.stringify(p.id).replace(/"/g, '&quot;')})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAdItemDetail(${JSON.stringify(p.id).replace(/"/g, '&quot;')});}">
               <div class="ad-card-media">
                 ${photoHtml}
                 ${fresh ? `<span class="fresh-badge pill ${fresh.cls}">${fresh.label}</span>` : ''}
@@ -2917,30 +3162,20 @@
                   </div>
                   <div class="ad-card-price">${snap.currency}${Number(p.price).toFixed(2)}</div>
                 </div>
+                ${renderAdCardBasketHtml(p)}
               </div>
             </article>
           `;
         }).join('');
       }
 
-      const footer = document.getElementById('ad-contact-footer');
-      const waDigits = formatWhatsAppPhone(snap.contactPhone);
-      const links = [];
-      if (snap.contactPhone) {
-        links.push(`<a href="tel:${escapeHtml(snap.contactPhone.replace(/[^\d+]/g, ''))}" style="flex:1;text-align:center;text-decoration:none;background:#0f172a;color:#fff;font-weight:800;font-size:0.84rem;padding:0.7rem 0.75rem;border-radius:0.75rem;">📞 ${escapeHtml(snap.contactPhone)}</a>`);
-        if (waDigits) {
-          links.push(`<a href="https://wa.me/${waDigits}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;text-decoration:none;background:#16a34a;color:#fff;font-weight:800;font-size:0.84rem;padding:0.7rem 0.75rem;border-radius:0.75rem;">💬 WhatsApp</a>`);
-        }
-      }
-      if (snap.contactEmail) {
-        links.push(`<a href="mailto:${escapeHtml(snap.contactEmail)}" style="flex:1;text-align:center;text-decoration:none;background:#1d4ed8;color:#fff;font-weight:800;font-size:0.84rem;padding:0.7rem 0.75rem;border-radius:0.75rem;">✉️ ${escapeHtml(snap.contactEmail)}</a>`);
-      }
-
-      if (links.length === 0) {
-        footer.innerHTML = `<div style="text-align:center;font-size:0.78rem;color:#64748b;">Add your contact phone or email in <strong>Summary &amp; Profit → Stall Profile</strong> to show it here.</div>`;
-      } else {
-        footer.innerHTML = `<div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;text-align:center;margin-bottom:0.45rem;">Contact Seller To Order</div><div style="display:flex;flex-wrap:wrap;gap:0.45rem;">${links.join('')}</div>`;
-      }
+      currentAdContact = {
+        phone: snap.contactPhone || '',
+        email: snap.contactEmail || '',
+        title: snap.title || 'Available Items For Sale',
+        currency: snap.currency || 'R'
+      };
+      updateAdContactFooters();
     }
 
     function getAdItemsForCurrentScope() {
@@ -3886,8 +4121,9 @@
             const photoHtml = p.photoDataUrl
               ? `<img src="${p.photoDataUrl}" alt="${escapeHtml(p.name)}" />`
               : `<span style="font-size:2rem;color:#64748b;">📦</span>`;
+            const inBasket = Number(buyerBasket[getAdItemKey(p)] || 0) > 0;
             return `
-              <article class="ad-card" role="button" tabindex="0" style="cursor:pointer;" onclick="openAdItemDetail(${JSON.stringify(p.id || p.name).replace(/"/g, '&quot;')})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAdItemDetail(${JSON.stringify(p.id || p.name).replace(/"/g, '&quot;')});}">
+              <article class="ad-card${inBasket ? ' in-basket' : ''}" role="button" tabindex="0" style="cursor:pointer;" onclick="openAdItemDetail(${JSON.stringify(p.id || p.name).replace(/"/g, '&quot;')})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAdItemDetail(${JSON.stringify(p.id || p.name).replace(/"/g, '&quot;')});}">
                 <div class="ad-card-media">
                   ${photoHtml}
                   ${fresh ? `<span class="fresh-badge pill ${fresh.cls}">${fresh.label}</span>` : ''}
@@ -3900,26 +4136,21 @@
                     </div>
                     <div class="ad-card-price">${escapeHtml(curr)}${Number(p.price || 0).toFixed(2)}</div>
                   </div>
+                  ${renderAdCardBasketHtml(p)}
                 </div>
               </article>
             `;
           }).join('');
         }
 
-        const phoneDisplay = cleanDisplayPhone(rec.contact_phone || '');
-        const waPhone = formatWhatsAppPhone(phoneDisplay);
-        const email = (rec.contact_email || '').trim();
-        const btns = [];
-        if (phoneDisplay) {
-          btns.push(`<a href="tel:${escapeHtml(phoneDisplay)}" style="flex:1;min-width:120px;text-align:center;text-decoration:none;background:#0f172a;color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">📞 Call ${escapeHtml(phoneDisplay)}</a>`);
-          if (waPhone) btns.push(`<a href="https://wa.me/${escapeHtml(waPhone)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:120px;text-align:center;text-decoration:none;background:#16a34a;color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">💬 WhatsApp</a>`);
-        }
-        if (email) {
-          btns.push(`<a href="mailto:${escapeHtml(email)}" style="flex:1;min-width:120px;text-align:center;text-decoration:none;background:#065f46;color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">✉️ ${escapeHtml(email)}</a>`);
-        }
-        footerEl.innerHTML = btns.length > 0
-          ? `<div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;text-align:center;margin-bottom:0.45rem;">Contact Seller to Order</div><div style="display:flex;flex-wrap:wrap;gap:0.45rem;">${btns.join('')}</div>`
-          : `<div style="font-size:0.76rem;color:#64748b;text-align:center;">Contact seller directly to order.</div>`;
+        buyerBasket = {};
+        currentAdContact = {
+          phone: rec.contact_phone || '',
+          email: rec.contact_email || '',
+          title: rec.title || 'Available Items For Sale',
+          currency: curr
+        };
+        updateAdContactFooters();
       } catch (e) {
         subEl.textContent = 'Could not load advertisement';
         listEl.innerHTML = `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:2rem;text-align:center;color:#b91c1c;font-size:0.84rem;">Unable to load this advertisement right now. Please try again shortly.</div>`;
