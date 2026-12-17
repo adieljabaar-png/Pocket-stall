@@ -211,11 +211,11 @@
     @media (min-width: 640px) { .kpi-value { font-size: 1.38rem; } }
     .kpi-sub { font-size: 0.66rem; color: var(--text-muted); margin: 0.16rem 0 0; font-weight: 600; }
 
-    /* Modern Segmented 4-Tab Navigation Bar (Crisp Stacked Icon + Label) */
+    /* Modern Segmented 5-Tab Navigation Bar (Crisp Stacked Icon + Label) */
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.28rem;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.22rem;
       background: #e2e8f0;
       border: 1px solid #cbd5e1;
       padding: 0.3rem;
@@ -229,9 +229,9 @@
       align-items: center;
       justify-content: center;
       gap: 0.16rem;
-      padding: 0.5rem 0.2rem;
+      padding: 0.48rem 0.12rem;
       border-radius: 0.85rem;
-      font-size: 0.68rem;
+      font-size: 0.63rem;
       font-weight: 700;
       color: #475569;
       text-align: center;
@@ -815,10 +815,17 @@
       <button type="button" id="nav-tab-orders" class="nav-tab-btn" onclick="switchMainTab('orders')"><span class="tab-ico">🧾</span><span class="tab-lbl">Orders</span></button>
       <button type="button" id="nav-tab-regulars" class="nav-tab-btn" onclick="switchMainTab('regulars')"><span class="tab-ico">👥</span><span class="tab-lbl">Regulars</span></button>
       <button type="button" id="nav-tab-summary" class="nav-tab-btn" onclick="switchMainTab('summary')"><span class="tab-ico">📊</span><span class="tab-lbl">Summary</span></button>
+      <button type="button" id="nav-tab-settings" class="nav-tab-btn" onclick="switchMainTab('settings')"><span class="tab-ico">⚙️</span><span class="tab-lbl">Settings</span></button>
     </nav>
 
     <!-- ==================== TAB 1: MY STALL ==================== -->
     <section id="panel-stall">
+      <div id="business-type-notice" class="info-box" style="margin-bottom:0.75rem;background:#fffbeb;border:1px solid #fcd34d;color:#78350f;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
+        <div style="font-size:0.78rem;line-height:1.4;font-weight:600;">
+          <strong>⚙️ Setup needed:</strong> Please select your type of business (Products, Services &amp; Trades, or Both) in the <strong>Settings</strong> tab first and tap <strong>Save App Settings</strong>.
+        </div>
+        <button type="button" onclick="switchMainTab('settings')" class="btn-primary" style="padding:0.38rem 0.72rem;font-size:0.74rem;white-space:nowrap;">Open Settings →</button>
+      </div>
       <div class="toolbar">
         <div class="filter-pills" id="stall-category-pills"></div>
         <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
@@ -863,11 +870,19 @@
         <!-- One-Tap WhatsApp Broadcast Composer -->
         <div class="panel-card">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.65rem;">
-            <h2 style="margin:0;font-size:0.95rem;font-weight:800;">📣 Fresh Stock Broadcast</h2>
+            <h2 id="broadcast-composer-title" style="margin:0;font-size:0.95rem;font-weight:800;">📣 Fresh Stock Broadcast</h2>
             <button type="button" onclick="selectAllBroadcastItems(true)" class="btn-secondary" style="padding:0.28rem 0.55rem;font-size:0.72rem;">Select All</button>
           </div>
+          <div id="broadcast-wording-row" class="form-group hidden">
+            <label class="form-label" for="broadcast-wording-mode">Broadcast Wording</label>
+            <select id="broadcast-wording-mode" class="form-control" onchange="saveBroadcastPrefs()">
+              <option value="products">Fresh Stock</option>
+              <option value="services">Service</option>
+              <option value="both">Products &amp; Services</option>
+            </select>
+          </div>
           <div class="form-group">
-            <label class="form-label" for="broadcast-greeting">Greeting / Drop Headline</label>
+            <label id="broadcast-greeting-label" class="form-label" for="broadcast-greeting">Greeting / Drop Headline</label>
             <input id="broadcast-greeting" type="text" class="form-control" placeholder="Add headline (optional)" oninput="saveBroadcastPrefs()" />
           </div>
           <div class="form-group">
@@ -876,7 +891,7 @@
           </div>
           <div style="display:flex;gap:0.85rem;margin-bottom:0.6rem;font-size:0.75rem;font-weight:700;">
             <label style="display:inline-flex;align-items:center;gap:0.35rem;"><input id="broadcast-show-prices" type="checkbox" checked onchange="saveBroadcastPrefs()" /> Prices</label>
-            <label style="display:inline-flex;align-items:center;gap:0.35rem;"><input id="broadcast-show-stock" type="checkbox" checked onchange="saveBroadcastPrefs()" /> Stock Qty</label>
+            <label style="display:inline-flex;align-items:center;gap:0.35rem;"><input id="broadcast-show-stock" type="checkbox" checked onchange="saveBroadcastPrefs()" /> <span id="broadcast-show-stock-label">Stock Qty</span></label>
           </div>
           <div id="broadcast-items-list" style="display:flex;flex-direction:column;gap:0.38rem;max-height:175px;overflow-y:auto;margin-bottom:0.65rem;"></div>
           <div class="form-group">
@@ -946,8 +961,32 @@
         </div>
       </div>
 
-      <!-- Vault Settings & Backup -->
-      <div class="panel-card" style="margin-top:1rem;">
+      <!-- Live Public Ad Link (stays at the bottom of Summary) -->
+      <div class="panel-card" id="summary-live-link-card" style="margin-top:1rem;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.4rem;margin-bottom:0.55rem;">
+          <div>
+            <h3 style="margin:0;font-size:0.92rem;font-weight:800;">🌐 Live Public Ad Link</h3>
+            <p style="margin:0.12rem 0 0;font-size:0.71rem;color:var(--text-muted);">Publishes <strong>only</strong> your active listings &amp; contact phone/email to a unique read-only link. Your orders, IOUs, expenses, profit &amp; 4-digit PIN stay encrypted on this device.</p>
+          </div>
+          <span id="supabase-ad-status-pill" class="pill pill-slate">Ready</span>
+        </div>
+        <div id="supabase-live-link-box" class="hidden info-box info-box-emerald" style="margin-bottom:0.55rem;font-size:0.76rem;word-break:break-all;">
+          <div style="font-weight:800;margin-bottom:0.2rem;">Your Secured Buyer Ad Link:</div>
+          <a id="supabase-live-link-anchor" href="#" target="_blank" rel="noopener noreferrer" onclick="return openExternalBrowserLink(event, this.href);" style="color:var(--emerald-800);font-weight:700;text-decoration:underline;"></a>
+          <div id="supabase-last-synced" style="font-size:0.68rem;color:var(--emerald-700);margin-top:0.2rem;"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <button type="button" onclick="publishAdToSupabase()" class="btn-primary" style="padding:0.48rem 0.85rem;font-size:0.76rem;">🚀 Publish / Update Live Ad</button>
+          <button type="button" id="btn-supabase-toggle-active" onclick="toggleSupabaseAdActive()" class="btn-secondary" style="padding:0.48rem 0.75rem;font-size:0.76rem;">⏸ Pause Ad</button>
+          <button type="button" onclick="deleteSupabaseAd()" class="btn-danger" style="padding:0.48rem 0.75rem;font-size:0.76rem;">Delete Ad Link</button>
+        </div>
+        <div id="supabase-msg" style="margin-top:0.45rem;font-size:0.73rem;font-weight:700;color:var(--text-muted);min-height:1rem;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SETTINGS (VAULT, PROFILE & DIAGNOSTICS) ==================== -->
+    <section id="panel-settings" class="hidden">
+      <div class="panel-card">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.65rem;margin-bottom:0.75rem;">
           <h2 style="margin:0;font-size:0.95rem;font-weight:800;">🔐 Vault, Stall Profile &amp; Diagnostics</h2>
           <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
@@ -1055,26 +1094,6 @@
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem;">
           <span style="font-size:0.71rem;color:var(--text-muted);">Renaming &amp; style updates apply to the header, lock screen, Ad Display, and your live link.</span>
           <button type="button" onclick="saveStallSettings()" class="btn-primary" style="padding:0.45rem 0.9rem;font-size:0.78rem;">💾 Save App Settings</button>
-        </div>
-        <div style="margin-top:0.85rem;padding-top:0.85rem;border-top:1px solid var(--border);">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.4rem;margin-bottom:0.55rem;">
-            <div>
-              <h3 style="margin:0;font-size:0.88rem;font-weight:800;">🌐 Live Public Ad Link</h3>
-              <p style="margin:0.12rem 0 0;font-size:0.71rem;color:var(--text-muted);">Publishes <strong>only</strong> your active listings &amp; contact phone/email to a unique read-only link. Your orders, IOUs, expenses, profit &amp; 4-digit PIN stay encrypted on this device.</p>
-            </div>
-            <span id="supabase-ad-status-pill" class="pill pill-slate">Ready</span>
-          </div>
-          <div id="supabase-live-link-box" class="hidden info-box info-box-emerald" style="margin-bottom:0.55rem;font-size:0.76rem;word-break:break-all;">
-            <div style="font-weight:800;margin-bottom:0.2rem;">Your Secured Buyer Ad Link:</div>
-            <a id="supabase-live-link-anchor" href="#" target="_blank" rel="noopener noreferrer" onclick="return openExternalBrowserLink(event, this.href);" style="color:var(--emerald-800);font-weight:700;text-decoration:underline;"></a>
-            <div id="supabase-last-synced" style="font-size:0.68rem;color:var(--emerald-700);margin-top:0.2rem;"></div>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
-            <button type="button" onclick="publishAdToSupabase()" class="btn-primary" style="padding:0.48rem 0.85rem;font-size:0.76rem;">🚀 Publish / Update Live Ad</button>
-            <button type="button" id="btn-supabase-toggle-active" onclick="toggleSupabaseAdActive()" class="btn-secondary" style="padding:0.48rem 0.75rem;font-size:0.76rem;">⏸ Pause Ad</button>
-            <button type="button" onclick="deleteSupabaseAd()" class="btn-danger" style="padding:0.48rem 0.75rem;font-size:0.76rem;">Delete Ad Link</button>
-          </div>
-          <div id="supabase-msg" style="margin-top:0.45rem;font-size:0.73rem;font-weight:700;color:var(--text-muted);min-height:1rem;"></div>
         </div>
         <div id="self-test-output" class="info-box hidden" style="margin-top:0.75rem;font-size:0.75rem;"></div>
       </div>
@@ -1702,6 +1721,71 @@
       showToast('🎉 Pocket Stall added to your Home Screen!');
     });
 
+
+    function isStandaloneApp() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isIosDevice() {
+      const ua = navigator.userAgent || '';
+      return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function showInstallNowModal() {
+      if (isStandaloneApp()) return;
+      if (new URLSearchParams(location.search).has('ad')) return;
+      try { if (sessionStorage.getItem('ps_install_dismissed') === '1') return; } catch (e) {}
+
+      const iconImg = document.getElementById('install-now-icon');
+      const fbIcon = document.getElementById('install-now-fallback-icon');
+      if (iconImg && typeof generatedIcon512 !== 'undefined' && generatedIcon512) {
+        iconImg.src = generatedIcon512;
+        iconImg.classList.remove('hidden');
+        if (fbIcon) fbIcon.classList.add('hidden');
+      }
+
+      const autoP = document.getElementById('install-now-auto-panel');
+      const iosP = document.getElementById('install-now-ios-panel');
+      const genP = document.getElementById('install-now-generic-panel');
+      if (autoP) autoP.classList.add('hidden');
+      if (iosP) iosP.classList.add('hidden');
+      if (genP) genP.classList.add('hidden');
+
+      if (deferredInstallPrompt && autoP) {
+        autoP.classList.remove('hidden');
+      } else if (isIosDevice() && iosP) {
+        iosP.classList.remove('hidden');
+      } else if (genP) {
+        genP.classList.remove('hidden');
+      }
+      openModal('install-now-modal');
+    }
+
+    function dismissInstallNowModal() {
+      try { sessionStorage.setItem('ps_install_dismissed', '1'); } catch (e) {}
+      closeModal('install-now-modal');
+    }
+
+    async function handleInstallNowClick() {
+      await triggerInstallPrompt();
+      dismissInstallNowModal();
+    }
+
+    function scheduleInstallNowPopup() {
+      if (isStandaloneApp()) return;
+      if (new URLSearchParams(location.search).has('ad')) return;
+      setTimeout(() => {
+        showInstallNowModal();
+      }, 4000);
+    }
+
+    function updateBusinessTypeNotice() {
+      const notice = document.getElementById('business-type-notice');
+      if (!notice) return;
+      const confirmed = Boolean(appState && appState.settings && appState.settings.businessTypeConfirmed);
+      notice.classList.toggle('hidden', confirmed);
+    }
+
     function updateInstallTabUI() {
       const img = document.getElementById('app-icon-preview-img');
       if (img && generatedIcon512) img.src = generatedIcon512;
@@ -2061,7 +2145,8 @@
 
       const entered = pinBuf; pinBuf = ''; updatePinDots();
       const env = readJsonLS(VAULT_KEY);
-      if (!env) { initLockScreen(); return; }
+      if (!env) { initLockScreen();
+      scheduleInstallNowPopup(); return; }
       try {
         const res = await decryptEnvelope(env, entered);
         activeKey = res.key; activeSalt = res.saltB64;
@@ -2267,15 +2352,77 @@
        5. NAVIGATION & RENDER ALL
        ========================================================================== */
     function switchMainTab(tab) {
-      ['stall', 'orders', 'regulars', 'summary'].forEach(k => {
-        document.getElementById(`panel-${k}`).classList.toggle('hidden', k !== tab);
-        document.getElementById(`nav-tab-${k}`).classList.toggle('active', k === tab);
+      ['stall', 'orders', 'regulars', 'summary', 'settings'].forEach(k => {
+        const panel = document.getElementById(`panel-${k}`);
+        const btn = document.getElementById(`nav-tab-${k}`);
+        if (panel) panel.classList.toggle('hidden', k !== tab);
+        if (btn) btn.classList.toggle('active', k === tab);
       });
-      if (tab === 'summary') populateSettings();
+      if (tab === 'settings' || tab === 'summary') populateSettings();
+    }
+
+    function getEffectiveBroadcastWording() {
+      const bm = (appState && appState.settings && appState.settings.businessMode) || 'products';
+      if (bm === 'services') return 'services';
+      if (bm === 'products') return 'products';
+      const saved = appState && appState.broadcastPrefs && appState.broadcastPrefs.wordingMode;
+      return ['products', 'services', 'both'].includes(saved) ? saved : 'both';
+    }
+
+    function applyBusinessModeWording() {
+      const bm = (appState && appState.settings && appState.settings.businessMode) || 'products';
+      const tabStall = document.querySelector('#nav-tab-stall .tab-lbl');
+      const tabStallIco = document.querySelector('#nav-tab-stall .tab-ico');
+      const tabOrders = document.querySelector('#nav-tab-orders .tab-lbl');
+      const tabOrdersIco = document.querySelector('#nav-tab-orders .tab-ico');
+      const tabRegulars = document.querySelector('#nav-tab-regulars .tab-lbl');
+
+      if (bm === 'services') {
+        if (tabStallIco) tabStallIco.textContent = '🔧';
+        if (tabStall) tabStall.textContent = 'Services';
+        if (tabOrdersIco) tabOrdersIco.textContent = '📋';
+        if (tabOrders) tabOrders.textContent = 'Bookings';
+        if (tabRegulars) tabRegulars.textContent = 'Clients';
+      } else if (bm === 'both') {
+        if (tabStallIco) tabStallIco.textContent = '📦';
+        if (tabStall) tabStall.textContent = 'Catalog';
+        if (tabOrdersIco) tabOrdersIco.textContent = '🧾';
+        if (tabOrders) tabOrders.textContent = 'Orders';
+        if (tabRegulars) tabRegulars.textContent = 'Regulars';
+      } else {
+        if (tabStallIco) tabStallIco.textContent = '🏪';
+        if (tabStall) tabStall.textContent = 'My Stall';
+        if (tabOrdersIco) tabOrdersIco.textContent = '🧾';
+        if (tabOrders) tabOrders.textContent = 'Orders';
+        if (tabRegulars) tabRegulars.textContent = 'Regulars';
+      }
+
+      const wordingRow = document.getElementById('broadcast-wording-row');
+      const wordingSel = document.getElementById('broadcast-wording-mode');
+      const eff = getEffectiveBroadcastWording();
+      if (wordingRow) wordingRow.classList.toggle('hidden', bm !== 'both');
+      if (wordingSel) wordingSel.value = eff;
+
+      const bcTitle = document.getElementById('broadcast-composer-title');
+      const greetLbl = document.getElementById('broadcast-greeting-label');
+      const stockLbl = document.getElementById('broadcast-show-stock-label');
+      if (bcTitle) {
+        if (eff === 'services') bcTitle.textContent = '📣 Service Broadcast';
+        else if (eff === 'both') bcTitle.textContent = '📣 Products & Services Broadcast';
+        else bcTitle.textContent = '📣 Fresh Stock Broadcast';
+      }
+      if (greetLbl) {
+        greetLbl.textContent = eff === 'services' ? 'Greeting / Service Headline' : 'Greeting / Drop Headline';
+      }
+      if (stockLbl) {
+        stockLbl.textContent = eff === 'services' ? 'Availability / Rate' : (eff === 'both' ? 'Qty / Rate' : 'Stock Qty');
+      }
     }
 
     function renderAll() {
       applyAppNameBranding(appState.settings.stallName || 'Pocket Stall');
+      applyBusinessModeWording();
+      updateBusinessTypeNotice();
       renderKpis();
       renderCategoryPills();
       renderStallGrid();
@@ -2877,18 +3024,36 @@
       appState.broadcastPrefs.footer = document.getElementById('broadcast-footer').value;
       appState.broadcastPrefs.showPrices = document.getElementById('broadcast-show-prices').checked;
       appState.broadcastPrefs.showStock = document.getElementById('broadcast-show-stock').checked;
+      const wmEl = document.getElementById('broadcast-wording-mode');
+      if (wmEl && ['products', 'services', 'both'].includes(wmEl.value)) {
+        appState.broadcastPrefs.wordingMode = wmEl.value;
+      }
+      applyBusinessModeWording();
       document.getElementById('broadcast-preview').value = buildBroadcastMessage();
       await persistVault();
     }
 
     function buildBroadcastMessage() {
       const p = appState.broadcastPrefs;
-      const lines = [(p.greeting || '').trim() || `Fresh stock drop at ${appState.settings.stallName || 'Pocket Stall'}!`];
+      const eff = getEffectiveBroadcastWording();
+      const bizName = appState.settings.stallName || 'Pocket Stall';
+      const defaultGreeting = eff === 'services'
+        ? `Services available from ${bizName}!`
+        : (eff === 'both' ? `Available now from ${bizName}!` : `Fresh stock drop at ${bizName}!`);
+      const lines = [(p.greeting || '').trim() || defaultGreeting];
+      const curr = appState.settings.currency || 'R';
       const set = new Set(p.selectedProductIds || []);
       appState.products.filter(x => set.has(x.id)).forEach(item => {
         let l = `• ${item.name}`;
-        if (p.showPrices !== false) l += ` — ${fmtMoney(item.price)}`;
-        if (p.showStock !== false) l += ` (${item.stock > 0 ? item.stock + ' available' : 'Sold out'})`;
+        const isSvc = isServiceItem(item) || eff === 'services';
+        if (p.showPrices !== false) {
+          l += ` — ${isSvc ? formatAdItemPrice(item, curr) : fmtMoney(item.price)}`;
+        }
+        if (p.showStock !== false) {
+          l += isSvc
+            ? ` (${SERVICE_RATE_LABELS[item.rateType || 'fixed'] || 'Available'})`
+            : ` (${item.stock > 0 ? item.stock + ' available' : 'Sold out'})`;
+        }
         lines.push(l);
       });
       if ((p.footer || '').trim()) lines.push('', p.footer.trim());
@@ -3678,7 +3843,9 @@
         contactBtns.push(`<a class="btn blue" href="mailto:${escapeHtml(snap.contactEmail)}">✉️ ${escapeHtml(snap.contactEmail)}</a>`);
       }
 
-      const htmlDoc = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${escapeHtml(snap.title)}</title><style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f8fafc;color:#0f172a;padding-bottom:96px}header{background:#065f46;color:#fff;padding:24px 16px;text-align:center}header h1{margin:0;font-size:22px;font-weight:900}header p{margin:6px 0 0;font-size:13px;color:#d1fae5}main{max-width:520px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;box-shadow:0 4px 12px rgba(15,23,42,.06)}.body{padding:14px 16px}.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}h2{margin:0;font-size:17px;font-weight:800}.meta{margin:4px 0 0;font-size:13px;color:#64748b}.price{font-size:20px;font-weight:900;color:#065f46;white-space:nowrap}footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e2e8f0;padding:12px 16px}.foot-in{max-width:520px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px}.btn{flex:1;text-align:center;text-decoration:none;color:#fff;font-weight:800;font-size:14px;padding:12px;border-radius:12px}.dark{background:#0f172a}.green{background:#16a34a}.blue{background:#1d4ed8}</style></head><body><header><h1>${escapeHtml(snap.title)}</h1><p>${items.length} item${items.length === 1 ? '' : 's'} available · Scroll to browse</p></header><main>${cardsHtml || '<p style="text-align:center;color:#64748b">No items currently available.</p>'}</main>${contactBtns.length ? `<footer><div class="foot-in">${contactBtns.join('')}</div></footer>` : ''}</body></html>`;
+      const htmlDoc = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${escapeHtml(snap.title)}</title><style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f8fafc;color:#0f172a;padding-bottom:96px}header{background:#065f46;color:#fff;padding:24px 16px;text-align:center}header h1{margin:0;font-size:22px;font-weight:900}header p{margin:6px 0 0;font-size:13px;color:#d1fae5}main{max-width:520px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;box-shadow:0 4px 12px rgba(15,23,42,.06)}.body{padding:14px 16px}.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}h2{margin:0;font-size:17px;font-weight:800}.meta{margin:4px 0 0;font-size:13px;color:#64748b}.price{font-size:20px;font-weight:900;color:#065f46;white-space:nowrap}footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e2e8f0;padding:12px 16px}.foot-in{max-width:520px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px}.btn{flex:1;text-align:center;text-decoration:none;color:#fff;font-weight:800;font-size:14px;padding:12px;border-radius:12px}.dark{background:#0f172a}.green{background:#16a34a}.blue{background:#1d4ed8}</style></head><body><header><h1>${escapeHtml(snap.title)}</h1><p>${items.length} item${items.length === 1 ? '' : 's'} available · Scroll to browse</p></header><main>${cardsHtml || '<p style="text-align:center;color:#64748b">No items currently available.</p>'}</main>${contactBtns.length ? `<footer><div class="foot-in">${contactBtns.join('')}</div></footer>` : ''}
+
+</body></html>`;
 
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([htmlDoc], { type: 'text/html;charset=utf-8' }));
@@ -3854,7 +4021,9 @@
       if (th && THEME_PRESETS[th.value]) appState.settings.theme = th.value;
       if (tf && TITLE_FONTS[tf.value]) appState.settings.titleFont = tf.value;
       if (ts && TITLE_STYLES[ts.value]) appState.settings.titleStyle = ts.value;
+      appState.settings.businessTypeConfirmed = true;
       applyAppearanceBranding();
+      updateBusinessTypeNotice();
       await persistVault();
       renderAll();
       showToast('✓ Stall settings saved');
@@ -4453,5 +4622,53 @@
       initLockScreen();
     });
   </script>
+  <!-- ==================== MODAL: 4-SECOND INSTALL NOW POPUP ==================== -->
+  <div id="install-now-modal" class="hidden modal-backdrop" style="z-index:95;">
+    <div class="modal-card modal-card-sm animate-pop" style="text-align:center;">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:-0.35rem;">
+        <button type="button" onclick="dismissInstallNowModal()" class="btn-secondary" style="padding:0.25rem 0.55rem;font-size:0.78rem;" aria-label="Close">✕</button>
+      </div>
+      <div style="display:flex;justify-content:center;margin-bottom:0.55rem;">
+        <img id="install-now-icon" src="" alt="App icon" class="hidden" style="width:62px;height:62px;border-radius:1rem;box-shadow:0 8px 20px -6px rgba(15,23,42,0.32);" />
+        <div id="install-now-fallback-icon" style="width:62px;height:62px;border-radius:1rem;background:linear-gradient(135deg,var(--emerald-900),var(--emerald-600));color:#fff;font-size:1.85rem;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px -6px rgba(15,23,42,0.32);">🏪</div>
+      </div>
+      <h3 style="margin:0;font-size:1.08rem;font-weight:900;color:#0f172a;">Install <span class="js-app-name">Pocket Stall</span></h3>
+      <p style="margin:0.35rem 0 0.85rem;font-size:0.79rem;color:#475569;line-height:1.45;">Add a shortcut to your Home Screen for instant offline access and a full-screen app experience.</p>
+
+      <!-- Android / Desktop Chrome automatic 1-tap install -->
+      <div id="install-now-auto-panel" class="hidden">
+        <button type="button" onclick="handleInstallNowClick()" class="btn-primary" style="width:100%;padding:0.78rem;font-size:0.9rem;margin-bottom:0.45rem;">📲 Install Now</button>
+      </div>
+
+      <!-- iPhone / iPad Safari manual Share -> Add to Home Screen instructions -->
+      <div id="install-now-ios-panel" class="hidden" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:0.85rem;padding:0.78rem 0.85rem;text-align:left;font-size:0.78rem;color:#1e293b;line-height:1.5;margin-bottom:0.65rem;">
+        <div style="font-weight:800;margin-bottom:0.4rem;color:#0f172a;">Add to your iPhone Home Screen:</div>
+        <div style="display:flex;align-items:center;gap:0.45rem;margin-bottom:0.35rem;">
+          <span style="font-weight:800;color:var(--emerald-800);">1.</span>
+          <span>Tap the <strong>Share</strong> icon</span>
+          <span aria-label="iPhone Share icon" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:#e2e8f0;color:#007aff;flex-shrink:0;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12"></path>
+              <polyline points="8 7 12 3 16 7"></polyline>
+              <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path>
+            </svg>
+          </span>
+          <span>in Safari</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.45rem;">
+          <span style="font-weight:800;color:var(--emerald-800);">2.</span>
+          <span>Scroll down and tap <strong>&ldquo;Add to Home Screen&rdquo;</strong></span>
+        </div>
+      </div>
+
+      <!-- Generic browser menu instructions fallback -->
+      <div id="install-now-generic-panel" class="hidden" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:0.85rem;padding:0.75rem 0.85rem;text-align:left;font-size:0.77rem;color:#1e293b;line-height:1.48;margin-bottom:0.65rem;">
+        Open your browser menu (<strong>⋮</strong> or <strong>Share</strong>) and choose <strong>&ldquo;Install app&rdquo;</strong> or <strong>&ldquo;Add to Home Screen&rdquo;</strong> to add a shortcut.
+      </div>
+
+      <button type="button" onclick="dismissInstallNowModal()" class="btn-secondary" style="width:100%;padding:0.55rem;font-size:0.78rem;">Not now</button>
+    </div>
+  </div>
+
 </body>
 </html>
