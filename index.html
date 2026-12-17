@@ -919,7 +919,7 @@
 
   <!-- ==================== MODAL: CUSTOMER ADVERTISEMENT DISPLAY (NO APP LINKS / BRANDING) ==================== -->
   <div id="ad-display-modal" class="hidden modal-backdrop" style="z-index:76;padding:0;background:#0f172a;align-items:stretch;justify-content:center;">
-    <div id="ad-display-shell" style="background:#f8fafc;width:100%;max-width:520px;height:100%;height:100dvh;max-height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);">
+    <div id="ad-display-shell" style="background:#f8fafc;width:100%;max-width:760px;height:100%;height:100dvh;max-height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);">
       <!-- Dedicated Blank Top Clearance Row above Ad Display controls (clears device clock & battery) -->
       <div id="ad-top-clearance" style="width:100%;height:max(calc(env(safe-area-inset-top, 0px) + 1.25rem), 4.5rem);background:#0f172a;flex-shrink:0;"></div>
       <!-- Seller-only controls bar (hidden in pure customer mode & public ?ad= links) -->
@@ -1002,26 +1002,33 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: AD ITEM FULL IMAGE & DETAILS ==================== -->
-  <div id="ad-item-detail-modal" class="hidden modal-backdrop" style="z-index:88;background:rgba(2,6,23,0.92);align-items:center;justify-content:center;padding:1rem;" onclick="if(event.target===this) closeModal('ad-item-detail-modal')">
-    <div style="background:#ffffff;width:100%;max-width:480px;max-height:90dvh;border-radius:1.25rem;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 25px 50px -12px rgba(0,0,0,0.55);">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 0.9rem;border-bottom:1px solid #e2e8f0;background:#f8fafc;">
-        <span style="font-size:0.78rem;font-weight:800;color:#475569;">Item Details</span>
-        <button type="button" onclick="closeModal('ad-item-detail-modal')" class="btn-secondary" style="padding:0.25rem 0.6rem;font-size:0.75rem;">✕ Close</button>
+  <!-- ==================== MODAL: FULL-SCREEN SINGLE ITEM VIEW ==================== -->
+  <div id="ad-item-detail-modal" class="hidden modal-backdrop" style="z-index:88;padding:0;background:#064e3b;align-items:stretch;justify-content:center;">
+    <div style="background:#f8fafc;width:100%;max-width:760px;height:100%;height:100dvh;max-height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;">
+      <!-- Top Safe-Area Clearance Row -->
+      <div style="width:100%;height:max(calc(env(safe-area-inset-top, 0px) + 1rem), 4.25rem);background:#064e3b;flex-shrink:0;"></div>
+      <!-- Header -->
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.7rem 0.95rem;background:#064e3b;color:#ffffff;flex-shrink:0;box-shadow:0 3px 10px rgba(2,44,34,0.2);">
+        <button type="button" onclick="closeModal('ad-item-detail-modal')" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:999px;padding:0.38rem 0.85rem;font-size:0.78rem;font-weight:800;">← Back</button>
+        <span style="font-size:0.84rem;font-weight:800;letter-spacing:-0.01em;">Item Details</span>
+        <button type="button" onclick="closeModal('ad-item-detail-modal')" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:999px;width:32px;height:32px;font-size:0.9rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;">✕</button>
       </div>
-      <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;">
-        <div id="ad-detail-media" style="background:#f1f5f9;display:flex;align-items:center;justify-content:center;min-height:160px;"></div>
-        <div style="padding:1rem 1.1rem;">
+      <!-- Full Scrollable Body -->
+      <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;background:#ffffff;">
+        <div id="ad-detail-media" style="background:#0f172a;display:flex;align-items:center;justify-content:center;min-height:220px;"></div>
+        <div style="padding:1.15rem 1.1rem 1.5rem;">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;">
             <div style="min-width:0;">
-              <h3 id="ad-detail-name" style="margin:0;font-size:1.18rem;font-weight:900;color:#0f172a;line-height:1.25;"></h3>
-              <p id="ad-detail-meta" style="margin:0.25rem 0 0;font-size:0.82rem;color:#64748b;"></p>
+              <h3 id="ad-detail-name" style="margin:0;font-size:1.35rem;font-weight:900;color:#0f172a;line-height:1.25;"></h3>
+              <p id="ad-detail-meta" style="margin:0.3rem 0 0;font-size:0.88rem;color:#64748b;font-weight:600;"></p>
             </div>
-            <div id="ad-detail-price" style="font-size:1.35rem;font-weight:900;color:#065f46;white-space:nowrap;font-variant-numeric:tabular-nums;"></div>
+            <div id="ad-detail-price" style="font-size:1.55rem;font-weight:900;color:#065f46;white-space:nowrap;font-variant-numeric:tabular-nums;"></div>
           </div>
-          <div id="ad-detail-fresh" style="margin-top:0.55rem;"></div>
+          <div id="ad-detail-fresh" style="margin-top:0.65rem;"></div>
         </div>
       </div>
+      <!-- Sticky Bottom Contact Footer (mirrors seller contact links on public ad) -->
+      <div id="ad-detail-contact-footer" style="background:#ffffff;border-top:1px solid #e2e8f0;padding:0.75rem 1rem max(env(safe-area-inset-bottom, 0px), 0.9rem);flex-shrink:0;"></div>
     </div>
   </div>
 
@@ -2662,6 +2669,11 @@
       document.getElementById('ad-detail-fresh').innerHTML = fresh
         ? `<span class="pill ${fresh.cls}">${fresh.label}</span>`
         : '';
+      const mainFooter = document.getElementById('ad-contact-footer');
+      const detailFooter = document.getElementById('ad-detail-contact-footer');
+      if (detailFooter && mainFooter) {
+        detailFooter.innerHTML = mainFooter.innerHTML;
+      }
       openModal('ad-item-detail-modal');
     }
 
@@ -2733,7 +2745,7 @@
             ? `<img src="${p.photoDataUrl}" alt="${escapeHtml(p.name)}" />`
             : `<span style="font-size:2rem;color:#64748b;">📦</span>`;
           return `
-            <article class="ad-card" style="cursor:pointer;" onclick="openAdItemDetail(${JSON.stringify(p.id).replace(/"/g, '&quot;')})">
+            <article class="ad-card" role="button" tabindex="0" style="cursor:pointer;" onclick="openAdItemDetail(${JSON.stringify(p.id).replace(/"/g, '&quot;')})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAdItemDetail(${JSON.stringify(p.id).replace(/"/g, '&quot;')});}">
               <div class="ad-card-media">
                 ${photoHtml}
                 ${fresh ? `<span class="fresh-badge pill ${fresh.cls}">${fresh.label}</span>` : ''}
@@ -3480,9 +3492,7 @@
         ? appState.settings.stallName
         : 'Available Items For Sale';
 
-      const chosenCols = [1, 2, 3].includes(Number(appState.settings.adColumns || currentAdColumns))
-        ? Number(appState.settings.adColumns || currentAdColumns)
-        : 1;
+      const chosenCols = 2;
       const basePayload = {
         p_slug: appState.settings.adSlug,
         p_owner_token: appState.settings.adOwnerToken,
@@ -3603,8 +3613,7 @@
 
       adCustomerOnlyMode = true;
       const params = new URLSearchParams(location.search);
-      const urlCols = Number(params.get('cols') || '1');
-      currentAdColumns = [1, 2, 3].includes(urlCols) ? urlCols : 1;
+      currentAdColumns = 2;
       let sbUrl = DEFAULT_SUPABASE_URL;
       let sbKey = DEFAULT_SUPABASE_ANON_KEY;
 
@@ -3655,12 +3664,7 @@
           return;
         }
         const items = Array.isArray(rec.items) ? rec.items : [];
-        if ([1, 2, 3].includes(Number(rec.ad_columns))) {
-          currentAdColumns = Number(rec.ad_columns);
-        } else {
-          const fallbackCols = Number(new URLSearchParams(location.search).get('cols') || '1');
-          currentAdColumns = [1, 2, 3].includes(fallbackCols) ? fallbackCols : 1;
-        }
+        currentAdColumns = 2;
         applyAdColumnsUI();
         const curr = rec.currency || 'R';
         lastRenderedAdItems = items;
@@ -3678,7 +3682,7 @@
               ? `<img src="${p.photoDataUrl}" alt="${escapeHtml(p.name)}" />`
               : `<span style="font-size:2rem;color:#64748b;">📦</span>`;
             return `
-              <article class="ad-card" style="cursor:pointer;" onclick="openAdItemDetail(${JSON.stringify(p.id || p.name).replace(/"/g, '&quot;')})">
+              <article class="ad-card" role="button" tabindex="0" style="cursor:pointer;" onclick="openAdItemDetail(${JSON.stringify(p.id || p.name).replace(/"/g, '&quot;')})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAdItemDetail(${JSON.stringify(p.id || p.name).replace(/"/g, '&quot;')});}">
                 <div class="ad-card-media">
                   ${photoHtml}
                   ${fresh ? `<span class="fresh-badge pill ${fresh.cls}">${fresh.label}</span>` : ''}
@@ -3746,6 +3750,8 @@
       document.addEventListener('keydown', (e) => {
         const key = String(e.key || '').toUpperCase();
         const ctrlOrMeta = e.ctrlKey || e.metaKey;
+
+        if (key === 'ESCAPE') { const dm = document.getElementById('ad-item-detail-modal'); if (dm && !dm.classList.contains('hidden')) { closeModal('ad-item-detail-modal'); return; } }
 
         // Block F12 DevTools
         if (key === 'F12') { e.preventDefault(); e.stopPropagation(); return false; }
