@@ -1308,7 +1308,8 @@
       </div>
 
       <!-- Pure Customer Advertisement Header (No app logo, name, link, or layout controls) -->
-      <div id="ad-customer-header" style="background:linear-gradient(135deg,var(--emerald-900) 0%,var(--emerald-800) 55%,var(--emerald-700) 100%);color:#ffffff;padding:1.05rem 1rem 0.9rem;text-align:center;flex-shrink:0;box-shadow:0 4px 12px rgba(2,44,34,0.18);">
+      <div id="ad-customer-header" style="position:relative;background:linear-gradient(135deg,var(--emerald-900) 0%,var(--emerald-800) 55%,var(--emerald-700) 100%);color:#ffffff;padding:1.05rem 3.8rem 0.9rem;text-align:center;flex-shrink:0;box-shadow:0 4px 12px rgba(2,44,34,0.18);">
+        <button type="button" id="ad-header-share-btn" onclick="openBuyerShareModal()" aria-label="Share catalogue" style="position:absolute;top:0.65rem;right:0.65rem;padding:0.3rem 0.62rem;border-radius:999px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.42);color:#fff;font-size:0.7rem;font-weight:800;cursor:pointer;backdrop-filter:blur(4px);line-height:1.1;">↗ Share</button>
         <h2 id="ad-display-title" style="margin:0;font-size:1.28rem;font-weight:900;letter-spacing:-0.02em;">Available Items For Sale</h2>
         <p id="ad-display-subtitle" style="margin:0.2rem 0 0;font-size:0.76rem;color:#d1fae5;">Scroll down to browse items</p>
       </div>
@@ -5482,6 +5483,66 @@ const qrEncodeMatrix = (function () {
         btn.classList.toggle('active', !isHidden);
       }
     }
+
+    const POCKET_STALL_APP_URL = 'https://pocket-stall.vercel.app/';
+
+    function getBuyerShareCatalogueInfo() {
+      const hasAdParam = new URLSearchParams(location.search).has('ad');
+      const catUrl = hasAdParam
+        ? location.href
+        : (typeof getBestAdUrlForQr === 'function' ? getBestAdUrlForQr() : POCKET_STALL_APP_URL);
+      const title = (currentAdContact && currentAdContact.title) || 'this catalogue';
+      const catMsg = `Check out ${title} — browse live prices & order directly:
+${catUrl}`;
+      const appMsg = `Pocket Stall — Manage stock, orders & regulars offline on your phone, and share a live catalogue link for WhatsApp or email.
+${POCKET_STALL_APP_URL}`;
+      return { catUrl, title, catMsg, appUrl: POCKET_STALL_APP_URL, appMsg };
+    }
+
+    function openBuyerShareModal() {
+      const info = getBuyerShareCatalogueInfo();
+      const urlEl = document.getElementById('buyer-share-cat-url');
+      if (urlEl) urlEl.textContent = info.catUrl;
+      const qrCanvas = document.getElementById('buyer-share-qr-canvas');
+      const qrWrap = document.getElementById('buyer-share-qr-wrap');
+      if (qrCanvas && typeof drawQrToCanvas === 'function') {
+        try {
+          drawQrToCanvas(qrCanvas, info.catUrl, info.title);
+          if (qrWrap) qrWrap.style.display = 'flex';
+        } catch (e) {
+          if (qrWrap) qrWrap.style.display = 'none';
+        }
+      }
+      const catWa = document.getElementById('buyer-share-cat-wa');
+      if (catWa) catWa.href = `https://wa.me/?text=${encodeURIComponent(info.catMsg)}`;
+      const appWa = document.getElementById('buyer-share-app-wa');
+      if (appWa) appWa.href = `https://wa.me/?text=${encodeURIComponent(info.appMsg)}`;
+      const canNative = typeof navigator.share === 'function';
+      const cNat = document.getElementById('buyer-share-cat-native');
+      const aNat = document.getElementById('buyer-share-app-native');
+      if (cNat) cNat.style.display = canNative ? '' : 'none';
+      if (aNat) aNat.style.display = canNative ? '' : 'none';
+      openModal('buyer-share-modal');
+    }
+
+    function copyBuyerShareUrl(kind) {
+      const info = getBuyerShareCatalogueInfo();
+      const target = kind === 'app' ? info.appUrl : info.catUrl;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(target).then(() => showToast('📋 Link copied!')).catch(() => showToast('Copy failed — long-press the link to copy.'));
+      } else {
+        showToast('Long-press the link to copy.');
+      }
+    }
+
+    function nativeShareBuyerUrl(kind) {
+      if (typeof navigator.share !== 'function') { copyBuyerShareUrl(kind); return; }
+      const info = getBuyerShareCatalogueInfo();
+      const data = kind === 'app'
+        ? { title: 'Pocket Stall', text: 'Manage stock, orders & regulars offline on your phone, and share a live catalogue link for WhatsApp or email.', url: info.appUrl }
+        : { title: info.title, text: `Check out ${info.title} — browse live prices & order directly:`, url: info.catUrl };
+      navigator.share(data).catch(() => {});
+    }
 </script>
   <!-- ==================== MODAL: 4-SECOND INSTALL NOW POPUP ==================== -->
   <div id="install-now-modal" class="hidden modal-backdrop" style="z-index:95;">
@@ -5531,5 +5592,40 @@ const qrEncodeMatrix = (function () {
     </div>
   </div>
 
+
+  <!-- ==================== BUYER SHARE CATALOGUE MODAL ==================== -->
+  <div id="buyer-share-modal" class="hidden modal-backdrop" style="z-index:10060;">
+    <div class="modal-card animate-pop" style="max-width:420px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:0.6rem;margin-bottom:0.85rem;">
+        <h3 style="margin:0;font-size:1rem;font-weight:800;">📤 Share Catalogue</h3>
+        <button type="button" onclick="closeModal('buyer-share-modal')" class="btn-secondary" style="padding:0.3rem 0.6rem;">✕</button>
+      </div>
+
+      <div id="buyer-share-qr-wrap" style="display:flex;flex-direction:column;align-items:center;background:#fff;border:1.5px solid #e2e8f0;border-radius:0.85rem;padding:0.75rem;margin-bottom:0.75rem;">
+        <canvas id="buyer-share-qr-canvas" width="200" height="200" style="width:168px;max-width:56vw;height:auto;image-rendering:pixelated;border-radius:0.25rem;background:#fff;"></canvas>
+        <div style="font-size:0.68rem;color:#64748b;font-weight:600;margin-top:0.35rem;">Scan to open this catalogue</div>
+      </div>
+
+      <div class="info-box" style="margin-bottom:0.75rem;">
+        <div style="font-weight:800;font-size:0.85rem;color:var(--text-main);margin-bottom:0.2rem;">🛍️ Share This Catalogue</div>
+        <div id="buyer-share-cat-url" style="font-size:0.7rem;color:var(--text-muted);word-break:break-all;margin-bottom:0.55rem;"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <a id="buyer-share-cat-wa" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" style="flex:1;min-width:110px;text-align:center;text-decoration:none;background:#16a34a;font-size:0.76rem;padding:0.5rem 0.6rem;">💬 WhatsApp</a>
+          <button type="button" onclick="copyBuyerShareUrl('catalogue')" class="btn-secondary" style="flex:1;min-width:95px;font-size:0.76rem;padding:0.5rem 0.6rem;">📋 Copy Link</button>
+          <button type="button" id="buyer-share-cat-native" onclick="nativeShareBuyerUrl('catalogue')" class="btn-secondary" style="flex:1;min-width:95px;font-size:0.76rem;padding:0.5rem 0.6rem;">↗ More</button>
+        </div>
+      </div>
+
+      <div class="info-box info-box-emerald">
+        <div style="font-weight:800;font-size:0.85rem;color:var(--emerald-900);margin-bottom:0.2rem;">🚀 Share Pocket Stall App</div>
+        <div style="font-size:0.72rem;color:#065f46;margin-bottom:0.55rem;">Manage stock, orders &amp; regulars offline on your phone, and share a live catalogue link for WhatsApp or email.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <a id="buyer-share-app-wa" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" style="flex:1;min-width:110px;text-align:center;text-decoration:none;background:#16a34a;font-size:0.76rem;padding:0.5rem 0.6rem;">💬 WhatsApp</a>
+          <button type="button" onclick="copyBuyerShareUrl('app')" class="btn-secondary" style="flex:1;min-width:95px;font-size:0.76rem;padding:0.5rem 0.6rem;">📋 Copy Link</button>
+          <button type="button" id="buyer-share-app-native" onclick="nativeShareBuyerUrl('app')" class="btn-secondary" style="flex:1;min-width:95px;font-size:0.76rem;padding:0.5rem 0.6rem;">↗ More</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
