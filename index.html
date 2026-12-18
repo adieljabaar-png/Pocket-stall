@@ -817,6 +817,11 @@
       margin-bottom: 0.15rem; text-transform: uppercase; letter-spacing: 0.03em;
     }
   </style>
+  <!-- Vercel Web Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/p-s/script.js" data-endpoint="/p-s"></script>
 </head>
 <body>
 
@@ -1874,6 +1879,8 @@
             self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
             self.addEventListener('fetch', e => {
               if (e.request.method !== 'GET') return;
+              const p = new URL(e.request.url).pathname;
+              if (p.startsWith('/_vercel/') || p.startsWith('/p-s/')) return;
               e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(nr => {
                 const cp = nr.clone();
                 caches.open(CACHE).then(c => c.put(e.request, cp)).catch(() => {});
