@@ -1079,6 +1079,10 @@
             <input id="setting-service-area" type="text" class="form-control" placeholder="e.g. Southern Suburbs, Cape Town" maxlength="60" onchange="saveStallSettings()" />
           </div>
         </div>
+        <div class="form-group" style="margin-top:0.65rem;margin-bottom:0;">
+          <label class="form-label" for="setting-ad-subheader">Ad Link Custom Sub-Header / Buyer Notice (Optional)</label>
+          <textarea id="setting-ad-subheader" rows="2" maxlength="220" class="form-control" placeholder="e.g. Open Mon–Sat 08:00–17:00 • Free local delivery • EFT &amp; Cash accepted" onchange="saveStallSettings()"></textarea>
+        </div>
         <div class="form-row-2" style="margin-top:0.65rem;">
           <div class="form-group" style="margin-bottom:0;">
             <label class="form-label" for="setting-contact-phone">Seller Contact Phone / WhatsApp (Shown on Ad)</label>
@@ -1254,6 +1258,7 @@
       </div>
 
       <!-- Vertically Scrollable Advertisement Grid (2 items per row) -->
+      <div id="ad-custom-subheader-banner" class="hidden" style="background:var(--emerald-50);border-bottom:1px solid var(--emerald-100);color:var(--emerald-950);padding:0.6rem 0.9rem;text-align:center;font-size:0.78rem;font-weight:700;line-height:1.4;white-space:pre-line;flex-shrink:0;"></div>
       <div id="ad-items-scroll-list" class="ad-items-grid" style="min-height:0;"></div>
 
       <!-- Sticky Customer Contact Footer (ONLY Seller Phone/WhatsApp and/or Email) -->
@@ -3763,6 +3768,19 @@
       updateAdContactFooters();
     }
 
+    function applyAdCustomSubHeader(text) {
+      const el = document.getElementById('ad-custom-subheader-banner');
+      if (!el) return;
+      const clean = (text || '').trim();
+      if (clean) {
+        el.textContent = clean;
+        el.classList.remove('hidden');
+      } else {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    }
+
     function renderAdDisplayContent() {
       const snap = getAdSourceSnapshot();
       const allBtn = document.getElementById('ad-scope-all');
@@ -3777,6 +3795,10 @@
         : snap.products;
 
       document.getElementById('ad-display-title').textContent = snap.title;
+      const subText = activeKey
+        ? ((appState.settings && appState.settings.adSubHeader) || '')
+        : ((readJsonLS(PUBLIC_CATALOG_KEY) || {}).adSubHeader || '');
+      applyAdCustomSubHeader(subText);
       document.getElementById('ad-display-subtitle').textContent =
         items.length === 0 ? 'No items currently available' : `${items.length} item${items.length === 1 ? '' : 's'} available · Scroll to browse`;
 
@@ -4139,6 +4161,7 @@
         titleFont: appState.settings.titleFont || 'modern',
         titleStyle: appState.settings.titleStyle || 'normal',
         businessMode: appState.settings.businessMode || 'products',
+        adSubHeader: (appState.settings.adSubHeader || '').trim(),
         currency: appState.settings.currency || 'R',
         products: appState.products
       } : (readJsonLS(PUBLIC_CATALOG_KEY) || { stallName: 'Pocket Stall', currency: 'R', products: [] });
@@ -4245,6 +4268,8 @@
       const saEl = document.getElementById('setting-service-area');
       if (bmEl) bmEl.value = ['products', 'services', 'both'].includes(appState.settings.businessMode) ? appState.settings.businessMode : 'products';
       if (saEl) saEl.value = appState.settings.serviceArea || '';
+      const shEl = document.getElementById('setting-ad-subheader');
+      if (shEl) shEl.value = appState.settings.adSubHeader || '';
       const cp = document.getElementById('setting-contact-phone');
       const ce = document.getElementById('setting-contact-email');
       if (cp) cp.value = appState.settings.contactPhone || '';
@@ -4271,6 +4296,8 @@
       const saEl = document.getElementById('setting-service-area');
       if (bmEl) appState.settings.businessMode = bmEl.value;
       if (saEl) appState.settings.serviceArea = (saEl.value || '').trim();
+      const shEl = document.getElementById('setting-ad-subheader');
+      if (shEl) appState.settings.adSubHeader = (shEl.value || '').trim();
       const cp = document.getElementById('setting-contact-phone');
       const ce = document.getElementById('setting-contact-email');
       if (cp) appState.settings.contactPhone = cleanDisplayPhone(cp.value);
@@ -4448,6 +4475,7 @@
       if (appState.settings.titleStyle && appState.settings.titleStyle !== 'normal') params.set('s', appState.settings.titleStyle);
       if (appState.settings.businessMode === 'services') params.set('m', 'services');
       if (appState.settings.serviceArea) params.set('area', appState.settings.serviceArea);
+      if ((appState.settings.adSubHeader || '').trim()) params.set('sub', appState.settings.adSubHeader.trim());
       if (!DEFAULT_SUPABASE_URL) {
         params.set('sb', b64UrlEncode(JSON.stringify({ u: url, k: key })));
       }
@@ -4722,6 +4750,7 @@
       }
 
       const pubParams = new URLSearchParams(location.search);
+      applyAdCustomSubHeader(pubParams.get('sub') || '');
       applyAppearanceBranding({
         theme: pubParams.get('t') || undefined,
         titleFont: pubParams.get('f') || undefined,
