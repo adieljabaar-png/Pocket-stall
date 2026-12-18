@@ -214,8 +214,8 @@
     /* Modern Segmented 5-Tab Navigation Bar (Crisp Stacked Icon + Label) */
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 0.22rem;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.14rem;
       background: #e2e8f0;
       border: 1px solid #cbd5e1;
       padding: 0.3rem;
@@ -865,6 +865,7 @@
       <button type="button" id="nav-tab-regulars" class="nav-tab-btn" onclick="switchMainTab('regulars')"><span class="tab-ico">👥</span><span class="tab-lbl">Regulars</span></button>
       <button type="button" id="nav-tab-summary" class="nav-tab-btn" onclick="switchMainTab('summary')"><span class="tab-ico">📊</span><span class="tab-lbl">Summary</span></button>
       <button type="button" id="nav-tab-settings" class="nav-tab-btn" onclick="switchMainTab('settings')"><span class="tab-ico">⚙️</span><span class="tab-lbl">Settings</span></button>
+      <button type="button" id="nav-tab-qrcode" class="nav-tab-btn" onclick="switchMainTab('qrcode')"><span class="tab-ico">📱</span><span class="tab-lbl">QR code</span></button>
     </nav>
 
     <!-- ==================== TAB 1: MY STALL ==================== -->
@@ -918,7 +919,6 @@
             <h2 style="margin:0;font-size:0.95rem;font-weight:800;">👥 Repeat-Buyer Directory</h2>
             <div style="display:flex;align-items:center;gap:0.35rem;">
             <span id="regulars-count-pill" class="pill pill-emerald">0 buyers</span>
-            <button type="button" onclick="syncBuyerInquiriesFromSupabase(true)" class="btn-secondary" style="padding:0.25rem 0.52rem;font-size:0.7rem;" title="Sync new WhatsApp / Email buyers">🔄 Sync</button>
           </div>
           </div>
           <div id="regulars-directory" style="display:flex;flex-direction:column;gap:0.55rem;"></div>
@@ -1043,6 +1043,13 @@
 
     <!-- ==================== TAB 5: SETTINGS (VAULT, PROFILE & DIAGNOSTICS) ==================== -->
     <section id="panel-settings" class="hidden">
+      <div id="settings-saved-qr-card" class="panel-card" style="margin-bottom:0.85rem;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.55rem;">
+          <h2 style="margin:0;font-size:0.95rem;font-weight:800;">📌 Saved Ad QR Code</h2>
+          <button type="button" onclick="switchMainTab('qrcode')" class="btn-secondary" style="font-size:0.75rem;padding:0.35rem 0.65rem;">Open QR code tab →</button>
+        </div>
+        <div id="settings-saved-qr-body" style="font-size:0.82rem;color:var(--text-muted);">No QR code pinned yet. Open the <strong>QR code</strong> tab to generate and pin your custom ad link QR code here.</div>
+      </div>
       <div class="panel-card">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.65rem;margin-bottom:0.75rem;">
           <h2 style="margin:0;font-size:0.95rem;font-weight:800;">🔐 Vault, Stall Profile &amp; Diagnostics</h2>
@@ -1157,6 +1164,36 @@
           <button type="button" onclick="saveStallSettings()" class="btn-primary" style="padding:0.45rem 0.9rem;font-size:0.78rem;">💾 Save App Settings</button>
         </div>
         <div id="self-test-output" class="info-box hidden" style="margin-top:0.75rem;font-size:0.75rem;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: QR CODE GENERATOR & PIN TO SETTINGS ==================== -->
+    <section id="panel-qrcode" class="hidden">
+      <div class="panel-card" style="text-align:center;">
+        <h2 style="margin:0 0 0.25rem;font-size:1.05rem;font-weight:900;">📱 Custom Ad Link QR Code</h2>
+        <p style="margin:0 0 0.85rem;font-size:0.8rem;color:var(--text-muted);">Generated 100% offline on your phone. Print it, share it, or pin it to your Settings tab for walk-in buyers to scan.</p>
+
+        <div class="form-group" style="text-align:left;max-width:460px;margin:0 auto 0.85rem;">
+          <label class="form-label" for="qr-url-input">Ad Link URL</label>
+          <div style="display:flex;gap:0.4rem;">
+            <input id="qr-url-input" type="url" class="form-control" placeholder="https://pocket-stall.vercel.app/?ad=..." oninput="renderQrPreview()" />
+            <button type="button" onclick="resetQrUrlToLive()" class="btn-secondary" style="white-space:nowrap;padding:0.45rem 0.65rem;" title="Use your live public ad link">Use Live</button>
+          </div>
+          <div id="qr-status-msg" style="font-size:0.74rem;color:var(--text-muted);margin-top:0.35rem;"></div>
+        </div>
+
+        <div style="display:inline-flex;flex-direction:column;align-items:center;background:#fff;border:2px solid #e2e8f0;border-radius:1rem;padding:1rem;box-shadow:0 6px 20px rgba(15,23,42,0.06);margin-bottom:0.9rem;max-width:100%;">
+          <div id="qr-stall-title-label" style="font-size:0.92rem;font-weight:900;color:#0f172a;margin-bottom:0.45rem;">Pocket Stall</div>
+          <canvas id="qr-preview-canvas" width="260" height="260" style="width:220px;max-width:72vw;height:auto;image-rendering:pixelated;border-radius:0.35rem;background:#fff;"></canvas>
+          <div id="qr-url-caption" style="font-size:0.66rem;color:#64748b;margin-top:0.45rem;max-width:240px;word-break:break-all;line-height:1.3;"></div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.45rem;">
+          <button type="button" id="qr-pin-btn" onclick="pinCurrentQrToSettings()" class="btn-primary">📌 Pin &amp; Save to Settings</button>
+          <button type="button" onclick="downloadQrPng()" class="btn-secondary">⬇️ Download PNG</button>
+          <button type="button" onclick="copyQrLink()" class="btn-secondary">📋 Copy Link</button>
+          <button type="button" onclick="renderQrPreview(true)" class="btn-secondary">🔄 Regenerate</button>
+        </div>
       </div>
     </section>
   </div>
@@ -2415,14 +2452,15 @@
        5. NAVIGATION & RENDER ALL
        ========================================================================== */
     function switchMainTab(tab) {
-      ['stall', 'orders', 'regulars', 'summary', 'settings'].forEach(k => {
+      ['stall', 'orders', 'regulars', 'summary', 'settings', 'qrcode'].forEach(k => {
         const panel = document.getElementById(`panel-${k}`);
         const btn = document.getElementById(`nav-tab-${k}`);
         if (panel) panel.classList.toggle('hidden', k !== tab);
         if (btn) btn.classList.toggle('active', k === tab);
       });
       if (tab === 'settings' || tab === 'summary') populateSettings();
-      if (tab === 'regulars') syncBuyerInquiriesFromSupabase(false);
+      if (tab === 'settings') renderSettingsSavedQrCard();
+      if (tab === 'qrcode') initAndRenderQrTab();
     }
 
     function getEffectiveBroadcastWording() {
@@ -3466,13 +3504,6 @@
         if (areaVal) lines.push(`Area / Suburb: ${areaVal}`);
         if (urgVal) lines.push(`When needed: ${urgVal}`);
       }
-      const bName = (document.getElementById('buyer-order-name')?.value || '').trim();
-      const bContact = (document.getElementById('buyer-order-contact')?.value || '').trim();
-      if (bName || bContact) {
-        lines.push('');
-        if (bName) lines.push(`Name: ${bName}`);
-        if (bContact) lines.push(`Contact: ${bContact}`);
-      }
       if (!hasQuote) {
         lines.push('');
         lines.push(`Estimated Total: ${curr}${totalPrice.toFixed(2)}`);
@@ -3493,13 +3524,9 @@
           lines.push(`• ${e.qty}x ${e.item.name} (${curr}${e.unit.toFixed(2)} each) = ${curr}${e.line.toFixed(2)}`);
         }
       });
-      const bName = (document.getElementById('buyer-order-name')?.value || '').trim();
-      const bContact = (document.getElementById('buyer-order-contact')?.value || '').trim();
       const areaVal = (document.getElementById('buyer-inquiry-area')?.value || '').trim();
       const urgVal = (document.getElementById('buyer-inquiry-urgency')?.value || '').trim();
-      if (bName || bContact || areaVal || urgVal) lines.push('');
-      if (bName) lines.push(`Name: ${bName}`);
-      if (bContact) lines.push(`Contact: ${bContact}`);
+      if (areaVal || urgVal) lines.push('');
       if (areaVal) lines.push(`Area / Suburb: ${areaVal}`);
       if (urgVal) lines.push(`When needed: ${urgVal}`);
       if (!entries.some(e => isServiceItem(e.item) && (e.item.rateType === 'quote' || Number(e.item.price || 0) <= 0))) {
@@ -3508,120 +3535,6 @@
       return `mailto:${email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(lines.join('\n'))}`;
     }
 
-    function saveRegularLocally(entry) {
-      if (!appState) return;
-      if (!Array.isArray(appState.regulars)) appState.regulars = [];
-      const rawName = (entry.name || '').trim();
-      const rawContact = (entry.contact || '').trim();
-      const isEmail = rawContact.includes('@');
-      const key = (rawName || rawContact).toLowerCase();
-      if (!key) return;
-      let existing = appState.regulars.find(r => ((r.name || r.contact || '').trim().toLowerCase() === key));
-      if (!existing) {
-        existing = {
-          id: uid(),
-          name: rawName || rawContact,
-          phone: isEmail ? '' : rawContact,
-          email: isEmail ? rawContact : '',
-          channel: entry.channel || 'whatsapp',
-          inquiries: 0,
-          lastSummary: '',
-          lastAt: 0
-        };
-        appState.regulars.unshift(existing);
-      } else {
-        if (rawName && existing.name === existing.phone) existing.name = rawName;
-        if (rawContact) {
-          if (isEmail) existing.email = rawContact;
-          else existing.phone = rawContact;
-        }
-        if (entry.channel) existing.channel = entry.channel;
-      }
-      existing.inquiries = Number(existing.inquiries || 0) + 1;
-      if (entry.summary) existing.lastSummary = entry.summary;
-      existing.lastAt = entry.createdAt || Date.now();
-    }
-
-    function recordBuyerOrderInquiry(channel) {
-      const bName = (document.getElementById('buyer-order-name')?.value || '').trim();
-      const bContact = (document.getElementById('buyer-order-contact')?.value || '').trim();
-      const { entries, totalPrice } = getBuyerBasketSummary();
-      if (!bName && !bContact) return;
-      const summary = entries.map(e => `${e.qty}x ${e.item.name}`).join(', ');
-
-      // If seller is testing inside the unlocked app, save locally right away
-      if (typeof activeKey !== 'undefined' && activeKey && !new URLSearchParams(location.search).has('ad')) {
-        saveRegularLocally({ name: bName, contact: bContact, channel, summary, createdAt: Date.now() });
-        persistVault().then(() => renderRegularsAndBroadcast());
-        return;
-      }
-
-      // On the live public buyer link (?ad=<slug>), submit silently to Supabase queue
-      const slug = new URLSearchParams(location.search).get('ad');
-      const { url, key } = getActiveSupabaseConfig();
-      if (!slug || !url || !key) return;
-      fetch(`${url.replace(/\/+$/, '')}/rest/v1/rpc/submit_buyer_inquiry`, {
-        method: 'POST',
-        keepalive: true,
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': key,
-          'Authorization': `Bearer ${key}`
-        },
-        body: JSON.stringify({
-          p_slug: slug,
-          p_buyer_name: bName || bContact,
-          p_buyer_contact: bContact,
-          p_channel: channel === 'email' ? 'email' : 'whatsapp',
-          p_order_summary: summary,
-          p_estimated_total: Number(totalPrice || 0)
-        })
-      }).catch(() => {});
-    }
-
-    async function syncBuyerInquiriesFromSupabase(manual = false) {
-      if (!activeKey || !appState || !appState.settings) return;
-      const { url, key } = getActiveSupabaseConfig();
-      const slug = appState.settings.adSlug;
-      const token = appState.settings.adOwnerToken;
-      if (!url || !key || !slug || !token) {
-        if (manual) showToast('Publish your live ad link first to sync buyers.');
-        return;
-      }
-      try {
-        const rows = await callSupabaseRpc(url.replace(/\/+$/, ''), key, 'get_buyer_inquiries', {
-          p_slug: slug,
-          p_owner_token: token
-        });
-        if (!Array.isArray(rows) || rows.length === 0) {
-          if (manual) showToast('No new WhatsApp / Email buyers yet.');
-          return;
-        }
-        let added = 0;
-        for (const r of rows) {
-          saveRegularLocally({
-            name: r.buyer_name || '',
-            contact: r.buyer_contact || '',
-            channel: r.channel || 'whatsapp',
-            summary: r.order_summary || '',
-            createdAt: r.created_at ? Date.parse(r.created_at) : Date.now()
-          });
-          added++;
-          try {
-            await callSupabaseRpc(url.replace(/\/+$/, ''), key, 'delete_buyer_inquiry', {
-              p_slug: slug,
-              p_owner_token: token,
-              p_id: r.id
-            });
-          } catch (delErr) {}
-        }
-        await persistVault();
-        renderRegularsAndBroadcast();
-        showToast(`✓ Added ${added} buyer${added === 1 ? '' : 's'} to Regulars!`);
-      } catch (e) {
-        if (manual) showToast('Run the updated supabase-setup.sql to enable buyer sync.');
-      }
-    }
 
     function renderAdCardBasketHtml(p) {
       const key = getAdItemKey(p);
@@ -3676,26 +3589,18 @@
         if (waPhone) {
           const waUrl = buildBuyerWhatsAppOrderUrl(waPhone, title, curr);
           const waLabel = entries.length > 0 ? `💬 Order on WhatsApp (${totalQty})` : '💬 WhatsApp';
-          btns.push(`<a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" onclick="recordBuyerOrderInquiry('whatsapp')" style="flex:1;min-width:140px;text-align:center;text-decoration:none;background:#16a34a;color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">${waLabel}</a>`);
+          btns.push(`<a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:140px;text-align:center;text-decoration:none;background:#16a34a;color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">${waLabel}</a>`);
         }
       }
       if (email) {
-        const mailUrl = buildBuyerEmailOrderUrl(email, title, curr); btns.push(`<a href="${escapeHtml(mailUrl)}" onclick="recordBuyerOrderInquiry('email')" style="flex:1;min-width:120px;text-align:center;text-decoration:none;background:var(--emerald-800);color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">✉️ ${entries.length > 0 ? `Email Order (${totalQty})` : escapeHtml(email)}</a>`);
+        const mailUrl = buildBuyerEmailOrderUrl(email, title, curr); btns.push(`<a href="${escapeHtml(mailUrl)}" style="flex:1;min-width:120px;text-align:center;text-decoration:none;background:var(--emerald-800);color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">✉️ ${entries.length > 0 ? `Email Order (${totalQty})` : escapeHtml(email)}</a>`);
       }
 
       const hasSvc = entries.some(e => isServiceItem(e.item));
       const hasQuote = entries.some(e => isServiceItem(e.item) && (e.item.rateType === 'quote' || Number(e.item.price || 0) <= 0));
-      const savedBuyerName = (document.getElementById('buyer-order-name')?.value || '');
-      const savedBuyerContact = (document.getElementById('buyer-order-contact')?.value || '');
       const savedArea = (document.getElementById('buyer-inquiry-area')?.value || '');
       const savedUrg = (document.getElementById('buyer-inquiry-urgency')?.value || 'ASAP');
-      const buyerDetailsRow = entries.length > 0
-        ? `<div class="ad-inquiry-row">
-             <input id="buyer-order-name" type="text" class="ad-inquiry-input" placeholder="Your name (to save order)" value="${escapeHtml(savedBuyerName)}" oninput="refreshBuyerWaHrefOnly()" />
-             <input id="buyer-order-contact" type="text" class="ad-inquiry-input" placeholder="Your phone or email" value="${escapeHtml(savedBuyerContact)}" oninput="refreshBuyerWaHrefOnly()" />
-           </div>`
-        : '';
-      const inquiryRow = buyerDetailsRow + ((entries.length > 0 && hasSvc)
+      const inquiryRow = ((entries.length > 0 && hasSvc)
         ? `<div class="ad-inquiry-row">
              <input id="buyer-inquiry-area" type="text" class="ad-inquiry-input" placeholder="Your suburb / area" value="${escapeHtml(savedArea)}" oninput="refreshBuyerWaHrefOnly()" />
              <select id="buyer-inquiry-urgency" class="ad-inquiry-input" onchange="refreshBuyerWaHrefOnly()">
@@ -4921,7 +4826,480 @@
       await runPocketStallSelfTests();
       initLockScreen();
     });
-  </script>
+  
+    /* ==========================================================================
+       QR CODE GENERATOR (100% Offline, ISO/IEC 18004 Byte Mode, ECC L, V1-V10)
+       ========================================================================== */
+    // Compact ISO/IEC 18004 QR Code Encoder (Byte Mode, ECC Level L, Versions 1-10)
+const qrEncodeMatrix = (function () {
+  // [totalDataCodewords, ecCodewordsPerBlock, numBlocksGroup1, dataCodewordsGroup1, numBlocksGroup2, dataCodewordsGroup2]
+  const VERSIONS_L = [
+    null,
+    [19, 7, 1, 19, 0, 0],     // V1 (21x21, max 17 bytes)
+    [34, 10, 1, 34, 0, 0],    // V2 (25x25, max 32 bytes)
+    [55, 15, 1, 55, 0, 0],    // V3 (29x29, max 53 bytes)
+    [80, 20, 1, 80, 0, 0],    // V4 (33x33, max 78 bytes)
+    [108, 26, 1, 108, 0, 0],  // V5 (37x37, max 106 bytes)
+    [136, 18, 2, 68, 0, 0],   // V6 (41x41, max 134 bytes)
+    [156, 20, 2, 78, 0, 0],   // V7 (45x45, max 154 bytes)
+    [194, 24, 2, 97, 0, 0],   // V8 (49x49, max 192 bytes)
+    [232, 30, 2, 116, 0, 0],  // V9 (53x53, max 230 bytes)
+    [274, 18, 2, 68, 2, 69]   // V10 (57x57, max 271 bytes)
+  ];
+  const ALIGN = [
+    [], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+    [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]
+  ];
+  const GF_EXP = new Uint8Array(512);
+  const GF_LOG = new Uint8Array(256);
+  for (let x = 1, i = 0; i < 255; i++) {
+    GF_EXP[i] = x; GF_EXP[i + 255] = x; GF_LOG[x] = i;
+    x <<= 1; if (x & 0x100) x ^= 0x11d;
+  }
+  function rsMul(a, b) { return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]]; }
+  function rsGenPoly(deg) {
+    let poly = [1];
+    for (let i = 0; i < deg; i++) {
+      const next = new Array(poly.length + 1).fill(0);
+      const factor = GF_EXP[i];
+      for (let j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j + 1] ^= rsMul(poly[j], factor);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+  function rsEncode(data, ecLen) {
+    const gen = rsGenPoly(ecLen);
+    const rem = new Uint8Array(ecLen);
+    for (let i = 0; i < data.length; i++) {
+      const factor = data[i] ^ rem[0];
+      rem.copyWithin(0, 1);
+      rem[ecLen - 1] = 0;
+      if (factor !== 0) {
+        for (let j = 0; j < ecLen; j++) rem[j] ^= rsMul(gen[j + 1], factor);
+      }
+    }
+    return Array.from(rem);
+  }
+  function bchFormat(bits5) {
+    let d = bits5 << 10;
+    const g = 0x537;
+    for (let i = 14; i >= 10; i--) {
+      if ((d >>> i) & 1) d ^= g << (i - 10);
+    }
+    return ((bits5 << 10) | d) ^ 0x5412;
+  }
+  function bchVersion(ver) {
+    let d = ver << 12;
+    const g = 0x1f25;
+    for (let i = 17; i >= 12; i--) {
+      if ((d >>> i) & 1) d ^= g << (i - 12);
+    }
+    return (ver << 12) | d;
+  }
+  function utf8Bytes(str) {
+    if (typeof TextEncoder !== 'undefined') return Array.from(new TextEncoder().encode(str));
+    const s = unescape(encodeURIComponent(str));
+    return Array.from(s, c => c.charCodeAt(0));
+  }
+  function placeFinder(mat, used, r0, c0, size) {
+    for (let dr = -1; dr <= 7; dr++) {
+      for (let dc = -1; dc <= 7; dc++) {
+        const r = r0 + dr, c = c0 + dc;
+        if (r < 0 || c < 0 || r >= size || c >= size) continue;
+        const dark = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+          (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+        mat[r][c] = dark ? 1 : 0;
+        used[r][c] = 1;
+      }
+    }
+  }
+  function placeAlign(mat, used, cr, cc) {
+    for (let dr = -2; dr <= 2; dr++) {
+      for (let dc = -2; dc <= 2; dc++) {
+        const r = cr + dr, c = cc + dc;
+        const dark = (Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0));
+        mat[r][c] = dark ? 1 : 0;
+        used[r][c] = 1;
+      }
+    }
+  }
+  function writeFormat(mat, size, maskId) {
+    const bits = bchFormat((0b01 << 3) | maskId); // ECC Level L = 01
+    for (let i = 0; i < 6; i++) mat[8][i] = (bits >>> (14 - i)) & 1;
+    mat[8][7] = (bits >>> 8) & 1;
+    mat[8][8] = (bits >>> 7) & 1;
+    mat[7][8] = (bits >>> 6) & 1;
+    for (let i = 0; i < 6; i++) mat[5 - i][8] = (bits >>> (5 - i)) & 1;
+
+    for (let i = 0; i < 7; i++) mat[size - 1 - i][8] = (bits >>> (14 - i)) & 1;
+    for (let i = 0; i < 8; i++) mat[8][size - 8 + i] = (bits >>> (7 - i)) & 1;
+    mat[size - 8][8] = 1;
+  }
+  function maskBit(m, r, c) {
+    switch (m) {
+      case 0: return (r + c) % 2 === 0;
+      case 1: return r % 2 === 0;
+      case 2: return c % 3 === 0;
+      case 3: return (r + c) % 3 === 0;
+      case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      case 5: return ((r * c) % 2 + (r * c) % 3) === 0;
+      case 6: return (((r * c) % 2 + (r * c) % 3) % 2) === 0;
+      case 7: return (((r + c) % 2 + (r * c) % 3) % 2) === 0;
+    }
+    return false;
+  }
+  function penalty(mat, size) {
+    let score = 0;
+    // Rule 1: runs >= 5
+    for (let i = 0; i < size; i++) {
+      let rRun = 1, cRun = 1;
+      for (let j = 1; j < size; j++) {
+        if (mat[i][j] === mat[i][j - 1]) rRun++;
+        else { if (rRun >= 5) score += 3 + (rRun - 5); rRun = 1; }
+        if (mat[j][i] === mat[j - 1][i]) cRun++;
+        else { if (cRun >= 5) score += 3 + (cRun - 5); cRun = 1; }
+      }
+      if (rRun >= 5) score += 3 + (rRun - 5);
+      if (cRun >= 5) score += 3 + (cRun - 5);
+    }
+    // Rule 2: 2x2 blocks
+    for (let r = 0; r < size - 1; r++) {
+      for (let c = 0; c < size - 1; c++) {
+        const v = mat[r][c];
+        if (v === mat[r][c + 1] && v === mat[r + 1][c] && v === mat[r + 1][c + 1]) score += 3;
+      }
+    }
+    // Rule 4: dark ratio
+    let dark = 0;
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) dark += mat[r][c];
+    const pct = (dark * 100) / (size * size);
+    score += Math.floor(Math.abs(pct - 50) / 5) * 10;
+    return score;
+  }
+
+  return function encode(text) {
+    const bytes = utf8Bytes(String(text || ''));
+    let ver = 0;
+    for (let v = 1; v <= 10; v++) {
+      const cap = VERSIONS_L[v][0];
+      const lenBits = v <= 9 ? 8 : 16;
+      const totalBits = 4 + lenBits + bytes.length * 8;
+      if (Math.ceil(totalBits / 8) <= cap) { ver = v; break; }
+    }
+    if (!ver) throw new Error('Link too long for offline QR (max 271 chars).');
+
+    const [totalData, ecLen, b1, d1, b2, d2] = VERSIONS_L[ver];
+    const lenBits = ver <= 9 ? 8 : 16;
+    const bitBuf = [];
+    const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bitBuf.push((val >>> i) & 1); };
+    pushBits(0b0100, 4); // Byte mode
+    pushBits(bytes.length, lenBits);
+    for (const b of bytes) pushBits(b, 8);
+    const maxBits = totalData * 8;
+    pushBits(0, Math.min(4, maxBits - bitBuf.length));
+    while (bitBuf.length % 8 !== 0) bitBuf.push(0);
+    const data = [];
+    for (let i = 0; i < bitBuf.length; i += 8) {
+      let byte = 0;
+      for (let j = 0; j < 8; j++) byte = (byte << 1) | bitBuf[i + j];
+      data.push(byte);
+    }
+    for (let pad = 0; data.length < totalData; pad++) data.push(pad % 2 === 0 ? 0xec : 0x11);
+
+    // Split into blocks & compute RS EC
+    const blocks = [];
+    const ecBlocks = [];
+    let pos = 0;
+    for (let i = 0; i < b1; i++) { const blk = data.slice(pos, pos + d1); pos += d1; blocks.push(blk); ecBlocks.push(rsEncode(blk, ecLen)); }
+    for (let i = 0; i < b2; i++) { const blk = data.slice(pos, pos + d2); pos += d2; blocks.push(blk); ecBlocks.push(rsEncode(blk, ecLen)); }
+
+    const codewords = [];
+    const maxLen = Math.max(d1, d2);
+    for (let i = 0; i < maxLen; i++) for (const blk of blocks) if (i < blk.length) codewords.push(blk[i]);
+    for (let i = 0; i < ecLen; i++) for (const ec of ecBlocks) codewords.push(ec[i]);
+
+    const size = 17 + ver * 4;
+    const base = Array.from({ length: size }, () => new Uint8Array(size));
+    const used = Array.from({ length: size }, () => new Uint8Array(size));
+
+    placeFinder(base, used, 0, 0, size);
+    placeFinder(base, used, 0, size - 7, size);
+    placeFinder(base, used, size - 7, 0, size);
+
+    // Timing patterns
+    for (let i = 8; i < size - 8; i++) {
+      base[6][i] = (i % 2 === 0) ? 1 : 0; used[6][i] = 1;
+      base[i][6] = (i % 2 === 0) ? 1 : 0; used[i][6] = 1;
+    }
+
+    // Alignment patterns
+    const centers = ALIGN[ver];
+    const lastC = centers.length - 1;
+    for (let ir = 0; ir <= lastC; ir++) {
+      for (let ic = 0; ic <= lastC; ic++) {
+        if ((ir === 0 && ic === 0) || (ir === 0 && ic === lastC) || (ir === lastC && ic === 0)) continue;
+        placeAlign(base, used, centers[ir], centers[ic]);
+      }
+    }
+
+    // Reserve format info & dark module
+    for (let i = 0; i < 9; i++) {
+      if (i !== 6) { used[8][i] = 1; used[i][8] = 1; }
+    }
+    for (let i = 0; i < 8; i++) used[8][size - 8 + i] = 1;
+    for (let i = 0; i < 7; i++) used[size - 1 - i][8] = 1;
+    base[size - 8][8] = 1; used[size - 8][8] = 1;
+
+    // Reserve + write version info for V7+
+    if (ver >= 7) {
+      const vBits = bchVersion(ver);
+      for (let i = 0; i < 18; i++) {
+        const bit = (vBits >>> i) & 1;
+        const a = size - 11 + (i % 3);
+        const b = Math.floor(i / 3);
+        base[a][b] = bit; used[a][b] = 1;
+        base[b][a] = bit; used[b][a] = 1;
+      }
+    }
+
+    // Place data bits (zigzag)
+    const allBits = [];
+    for (const cw of codewords) for (let i = 7; i >= 0; i--) allBits.push((cw >>> i) & 1);
+    let bitIdx = 0;
+    let upward = true;
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (let step = 0; step < size; step++) {
+        const row = upward ? (size - 1 - step) : step;
+        for (let dc = 0; dc < 2; dc++) {
+          const c = col - dc;
+          if (!used[row][c]) {
+            base[row][c] = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+          }
+        }
+      }
+      upward = !upward;
+    }
+
+    // Pick best mask
+    let bestMat = null, bestScore = Infinity;
+    for (let m = 0; m < 8; m++) {
+      const mat = base.map(r => Uint8Array.from(r));
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (!used[r][c] && maskBit(m, r, c)) mat[r][c] ^= 1;
+        }
+      }
+      writeFormat(mat, size, m);
+      const sc = penalty(mat, size);
+      if (sc < bestScore) { bestScore = sc; bestMat = mat; }
+    }
+    return bestMat;
+  };
+})();
+
+
+
+    function getBestAdUrlForQr() {
+      const s = (appState && appState.settings) || {};
+      if (s.adSlug && typeof buildSupabasePublicUrl === 'function') {
+        const built = buildSupabasePublicUrl(s.adSlug);
+        if (built) return built;
+      }
+      if (s.qrSavedUrl) return s.qrSavedUrl;
+      const base = (location.protocol === 'http:' || location.protocol === 'https:')
+        ? (location.origin + location.pathname)
+        : 'https://pocket-stall.vercel.app/';
+      return base;
+    }
+
+    function drawQrToCanvas(canvas, url, stallTitle) {
+      const mat = qrEncodeMatrix(url);
+      const n = mat.length;
+      const quiet = 4;
+      const scale = Math.max(4, Math.floor(280 / (n + quiet * 2)));
+      const px = (n + quiet * 2) * scale;
+      canvas.width = px;
+      canvas.height = px;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, px, px);
+      ctx.fillStyle = '#0f172a';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (mat[r][c]) {
+            ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+          }
+        }
+      }
+      return canvas.toDataURL('image/png');
+    }
+
+    function resetQrUrlToLive() {
+      const inp = document.getElementById('qr-url-input');
+      if (inp) inp.value = getBestAdUrlForQr();
+      renderQrPreview(true);
+    }
+
+    function initAndRenderQrTab() {
+      const inp = document.getElementById('qr-url-input');
+      if (inp && !inp.value.trim()) {
+        inp.value = getBestAdUrlForQr();
+      }
+      renderQrPreview(false);
+    }
+
+    function renderQrPreview(forceToast) {
+      const inp = document.getElementById('qr-url-input');
+      const canvas = document.getElementById('qr-preview-canvas');
+      const caption = document.getElementById('qr-url-caption');
+      const titleLbl = document.getElementById('qr-stall-title-label');
+      const status = document.getElementById('qr-status-msg');
+      const pinBtn = document.getElementById('qr-pin-btn');
+      if (!inp || !canvas) return;
+
+      const s = (appState && appState.settings) || {};
+      const stallName = (s.stallName || 'Pocket Stall').trim();
+      if (titleLbl) titleLbl.textContent = stallName;
+
+      const url = (inp.value || '').trim() || getBestAdUrlForQr();
+      if (!inp.value.trim()) inp.value = url;
+
+      try {
+        drawQrToCanvas(canvas, url, stallName);
+        if (caption) caption.textContent = url;
+        const isPinned = Boolean(s.qrPinned && s.qrSavedUrl === url);
+        if (pinBtn) pinBtn.textContent = isPinned ? '✓ Pinned in Settings' : '📌 Pin & Save to Settings';
+        if (status) {
+          status.style.color = 'var(--text-muted)';
+          status.textContent = s.adSlug
+            ? 'Ready to scan. Buyers will open your live public ad page.'
+            : 'Publish your live ad link in Summary first to encode your personal ?ad= link, or paste any custom URL above.';
+        }
+        if (forceToast) showToast('✓ QR code updated');
+      } catch (err) {
+        if (status) {
+          status.style.color = '#b91c1c';
+          status.textContent = err && err.message ? err.message : 'Could not generate QR code for this URL.';
+        }
+      }
+    }
+
+    async function pinCurrentQrToSettings() {
+      if (!appState || !appState.settings) return;
+      const inp = document.getElementById('qr-url-input');
+      const canvas = document.getElementById('qr-preview-canvas');
+      const url = (inp && inp.value || '').trim() || getBestAdUrlForQr();
+      try {
+        const dataUrl = drawQrToCanvas(canvas, url, appState.settings.stallName || 'Pocket Stall');
+        appState.settings.qrPinned = true;
+        appState.settings.qrSavedUrl = url;
+        appState.settings.qrSavedDataUrl = dataUrl;
+        appState.settings.qrSavedAt = Date.now();
+        await persistVault();
+        renderQrPreview(false);
+        renderSettingsSavedQrCard();
+        showToast('📌 QR code pinned & saved in Settings!');
+      } catch (err) {
+        showToast(err && err.message ? err.message : 'Could not pin QR code.');
+      }
+    }
+
+    async function unpinQrFromSettings() {
+      if (!appState || !appState.settings) return;
+      appState.settings.qrPinned = false;
+      appState.settings.qrSavedUrl = '';
+      appState.settings.qrSavedDataUrl = '';
+      await persistVault();
+      renderSettingsSavedQrCard();
+      renderQrPreview(false);
+      showToast('QR code unpinned from Settings.');
+    }
+
+    function renderSettingsSavedQrCard() {
+      const body = document.getElementById('settings-saved-qr-body');
+      if (!body || !appState || !appState.settings) return;
+      const s = appState.settings;
+      if (!s.qrPinned || !s.qrSavedDataUrl) {
+        body.innerHTML = 'No QR code pinned yet. Open the <strong>QR code</strong> tab to generate and pin your custom ad link QR code here.';
+        return;
+      }
+      const safeName = escapeHtml(s.stallName || 'Pocket Stall');
+      const safeUrl = escapeHtml(s.qrSavedUrl || '');
+      body.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.9rem;">
+          <img src="${s.qrSavedDataUrl}" alt="Saved QR code for ${safeName}" style="width:120px;height:120px;border:1px solid #cbd5e1;border-radius:0.6rem;background:#fff;padding:0.25rem;image-rendering:pixelated;" />
+          <div style="flex:1;min-width:180px;">
+            <div style="font-weight:800;font-size:0.9rem;color:var(--text-main);margin-bottom:0.2rem;">${safeName}</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);word-break:break-all;margin-bottom:0.6rem;">${safeUrl}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+              <button type="button" onclick="downloadQrPng(true)" class="btn-primary" style="font-size:0.75rem;padding:0.38rem 0.68rem;">⬇️ Download PNG</button>
+              <button type="button" onclick="copyQrLink(true)" class="btn-secondary" style="font-size:0.75rem;padding:0.38rem 0.68rem;">📋 Copy Link</button>
+              <button type="button" onclick="unpinQrFromSettings()" class="btn-danger" style="font-size:0.75rem;padding:0.38rem 0.68rem;">Unpin</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadQrPng(useSaved = false) {
+      const s = (appState && appState.settings) || {};
+      const url = useSaved && s.qrSavedUrl ? s.qrSavedUrl : ((document.getElementById('qr-url-input')?.value || '').trim() || getBestAdUrlForQr());
+      const title = (s.stallName || 'Pocket Stall').trim();
+      try {
+        const mat = qrEncodeMatrix(url);
+        const n = mat.length;
+        const quiet = 4;
+        const scale = 8;
+        const qrSize = (n + quiet * 2) * scale;
+        const padX = 36, topH = 68, botH = 74;
+        const c = document.createElement('canvas');
+        c.width = qrSize + padX * 2;
+        c.height = topH + qrSize + botH;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = '#064e3b';
+        ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, c.width / 2, 42);
+        for (let r = 0; r < n; r++) {
+          for (let col = 0; col < n; col++) {
+            if (mat[r][col]) {
+              ctx.fillStyle = '#0f172a';
+              ctx.fillRect(padX + (col + quiet) * scale, topH + (r + quiet) * scale, scale, scale);
+            }
+          }
+        }
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 13px system-ui, -apple-system, sans-serif';
+        ctx.fillText('Scan to browse & order', c.width / 2, topH + qrSize + 24);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 11px system-ui, -apple-system, sans-serif';
+        ctx.fillText(url.length > 56 ? url.slice(0, 56) + '…' : url, c.width / 2, topH + qrSize + 46);
+        const a = document.createElement('a');
+        a.href = c.toDataURL('image/png');
+        a.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'pocket-stall'}-qr.png`;
+        a.click();
+        showToast('⬇️ QR code PNG downloaded');
+      } catch (err) {
+        showToast(err && err.message ? err.message : 'Could not download QR code.');
+      }
+    }
+
+    function copyQrLink(useSaved = false) {
+      const s = (appState && appState.settings) || {};
+      const url = useSaved && s.qrSavedUrl ? s.qrSavedUrl : ((document.getElementById('qr-url-input')?.value || '').trim() || getBestAdUrlForQr());
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast('📋 Link copied!')).catch(() => showToast('Copy failed — long-press the URL to copy.'));
+      } else {
+        showToast('Long-press the URL to copy.');
+      }
+    }
+</script>
   <!-- ==================== MODAL: 4-SECOND INSTALL NOW POPUP ==================== -->
   <div id="install-now-modal" class="hidden modal-backdrop" style="z-index:95;">
     <div class="modal-card modal-card-sm animate-pop" style="text-align:center;">
