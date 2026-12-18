@@ -3520,11 +3520,10 @@
       return `https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
     }
 
-    function buildBuyerEmailOrderUrl(email, storeTitle, curr) {
-      if (!email) return '';
+    function buildBuyerEmailOrderParts(email, storeTitle, curr) {
       const { entries, totalPrice } = getBuyerBasketSummary();
-      if (entries.length === 0) return `mailto:${email}`;
       const subj = `Order / Inquiry — ${storeTitle || 'Store'}`;
+      if (entries.length === 0) return { to: email, subject: subj, body: '' };
       const lines = [`Hi, I would like to place an order / inquiry:`, ''];
       entries.forEach(e => {
         if (isServiceItem(e.item)) {
@@ -3545,7 +3544,22 @@
       if (!entries.some(e => isServiceItem(e.item) && (e.item.rateType === 'quote' || Number(e.item.price || 0) <= 0))) {
         lines.push('', `Estimated Total: ${curr}${totalPrice.toFixed(2)}`);
       }
-      return `mailto:${email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(lines.join('\n'))}`;
+      return { to: email, subject: subj, body: lines.join('\n') };
+    }
+
+    function buildBuyerEmailOrderUrl(email, storeTitle, curr) {
+      if (!email) return '';
+      const p = buildBuyerEmailOrderParts(email, storeTitle, curr);
+      if (!p.body) return `mailto:${email}`;
+      return `mailto:${email}?subject=${encodeURIComponent(p.subject)}&body=${encodeURIComponent(p.body)}`;
+    }
+
+    function buildBuyerGmailOrderUrl(email, storeTitle, curr) {
+      if (!email) return '';
+      const p = buildBuyerEmailOrderParts(email, storeTitle, curr);
+      const base = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(p.to)}`;
+      if (!p.body) return base;
+      return `${base}&su=${encodeURIComponent(p.subject)}&body=${encodeURIComponent(p.body)}`;
     }
 
     function saveRegularLocally(entry) {
@@ -3721,7 +3735,10 @@
         }
       }
       if (email) {
-        const mailUrl = buildBuyerEmailOrderUrl(email, title, curr); btns.push(`<a href="${escapeHtml(mailUrl)}" onclick="recordBuyerOrderInquiry('email')" style="flex:1;min-width:120px;text-align:center;text-decoration:none;background:var(--emerald-800);color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">✉️ ${entries.length > 0 ? `Email Order (${totalQty})` : escapeHtml(email)}</a>`);
+        const mailUrl = buildBuyerEmailOrderUrl(email, title, curr);
+        const gmailUrl = buildBuyerGmailOrderUrl(email, title, curr);
+        btns.push(`<a href="${escapeHtml(mailUrl)}" onclick="recordBuyerOrderInquiry('email')" style="flex:1;min-width:120px;text-align:center;text-decoration:none;background:var(--emerald-800);color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">✉️ ${entries.length > 0 ? `Email Order (${totalQty})` : escapeHtml(email)}</a>`);
+        btns.push(`<a href="${escapeHtml(gmailUrl)}" target="_blank" rel="noopener noreferrer" onclick="recordBuyerOrderInquiry('email')" style="flex:1;min-width:110px;text-align:center;text-decoration:none;background:#dc2626;color:#fff;padding:0.65rem 0.7rem;border-radius:0.75rem;font-size:0.82rem;font-weight:800;">📬 ${entries.length > 0 ? `Gmail (${totalQty})` : 'Gmail'}</a>`);
       }
 
       const hasSvc = entries.some(e => isServiceItem(e.item));
@@ -3802,8 +3819,12 @@
       const em = (currentAdContact.email || '').trim();
       if (em) {
         const mUrl = buildBuyerEmailOrderUrl(em, currentAdContact.title || 'your business', currentAdContact.currency || 'R');
+        const gUrl = buildBuyerGmailOrderUrl(em, currentAdContact.title || 'your business', currentAdContact.currency || 'R');
         document.querySelectorAll('#ad-contact-footer a[href^="mailto:"], #ad-detail-contact-footer a[href^="mailto:"]').forEach(a => {
           a.href = mUrl;
+        });
+        document.querySelectorAll('#ad-contact-footer a[href*="mail.google.com"], #ad-detail-contact-footer a[href*="mail.google.com"]').forEach(a => {
+          a.href = gUrl;
         });
       }
     }
