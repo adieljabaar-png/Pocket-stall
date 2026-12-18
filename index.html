@@ -89,8 +89,8 @@
     /* Professional Centered Brand Header */
     .app-header {
       background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border: 1px solid rgba(226, 232, 240, 0.95);
-      border-top: 3px solid var(--emerald-700);
+      border: 2px solid var(--emerald-600);
+      border-top: 4px solid var(--emerald-700);
       border-radius: var(--radius-2xl);
       padding: 1rem 0.95rem 0.9rem;
       box-shadow: var(--shadow-md);
@@ -151,11 +151,20 @@
 
     .header-actions {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: center;
-      gap: 0.42rem;
+      gap: 0.3rem;
       padding-top: 0.1rem;
+      width: 100%;
+    }
+    .header-actions .btn-header {
+      padding: 0.44rem 0.5rem;
+      font-size: 0.69rem;
+      white-space: nowrap;
+      flex: 1 1 0;
+      justify-content: center;
+      min-width: 0;
     }
 
     .pill {
@@ -217,7 +226,7 @@
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 0.14rem;
       background: #e2e8f0;
-      border: 1px solid #cbd5e1;
+      border: 2px solid var(--emerald-600);
       padding: 0.3rem;
       border-radius: 1.15rem;
       margin-bottom: 0.95rem;
@@ -824,23 +833,19 @@
           <h1 id="header-stall-name" class="brand-title">Pocket Stall</h1>
         </div>
         <div class="brand-accent-bar" aria-hidden="true"></div>
-        <div class="brand-meta">
-          <span id="offline-pill" class="pill pill-emerald">Offline Ready</span>
-          <span id="encryption-status-badge" class="pill pill-emerald">🔒 Vault Active</span>
-          <button type="button" id="perm-notif-pill" class="pill pill-slate" onclick="openPermissionsModal()" style="cursor:pointer;">🔔 Alerts: Off</button>
-        </div>
       </div>
 
       <div class="header-actions">
-        <button id="install-pwa-btn" type="button" onclick="triggerInstallPrompt()" class="hidden btn-header btn-install">📲 Install</button>
         <button type="button" onclick="openAdDisplayModal('all', false)" class="btn-header btn-preview">📣 Ad Display</button>
         <button type="button" onclick="openGuideModal('install')" class="btn-header btn-info">ℹ️ Info</button>
+        <button type="button" id="btn-toggle-status" onclick="toggleStatusKpis()" class="btn-header btn-info" aria-expanded="false">📊 Status</button>
         <button type="button" onclick="lockVault()" class="btn-header btn-lock">🔒 Lock</button>
       </div>
+      <button id="install-pwa-btn" type="button" onclick="triggerInstallPrompt()" class="hidden btn-header btn-install" style="margin-top:0.2rem;">📲 Install App</button>
     </header>
 
     <!-- Live Counters (Daily Cash, Pending IOU, Active Stock) -->
-    <section class="kpi-grid" aria-label="Live Stall Counters">
+    <section id="header-status-kpis" class="kpi-grid hidden" aria-label="Live Stall Counters">
       <div class="kpi-card">
         <p class="kpi-label">Today's Cash</p>
         <p id="kpi-today-cash" class="kpi-value" style="color:var(--emerald-700);">R0.00</p>
@@ -1044,6 +1049,14 @@
 
     <!-- ==================== TAB 5: SETTINGS (VAULT, PROFILE & DIAGNOSTICS) ==================== -->
     <section id="panel-settings" class="hidden">
+      <div class="panel-card" style="margin-bottom:0.85rem;">
+        <h2 style="margin:0 0 0.55rem;font-size:0.95rem;font-weight:800;">🛡️ App, Vault &amp; Alert Status</h2>
+        <div class="brand-meta" style="justify-content:flex-start;">
+          <span id="offline-pill" class="pill pill-emerald">Offline Ready</span>
+          <span id="encryption-status-badge" class="pill pill-emerald">🔒 Vault Active</span>
+          <button type="button" id="perm-notif-pill" class="pill pill-slate" onclick="openPermissionsModal()" style="cursor:pointer;">🔔 Alerts: Off</button>
+        </div>
+      </div>
       <div id="settings-saved-qr-card" class="panel-card" style="margin-bottom:0.85rem;">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.55rem;">
           <h2 style="margin:0;font-size:0.95rem;font-weight:800;">📌 Saved Ad QR Code</h2>
@@ -1617,7 +1630,7 @@
       <div style="display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:0.7rem;">
         <div>
           <h3 style="margin:0;font-size:1rem;font-weight:800;"><span id="guide-app-title">Pocket Stall</span> — Info &amp; App Features</h3>
-          <p style="margin:0.15rem 0 0;font-size:0.72rem;color:var(--text-muted);">Offline-First PWA · AES-256-GCM Encrypted Vault · Zero App Links Shared</p>
+          <p style="margin:0.15rem 0 0;font-size:0.72rem;color:var(--text-muted);">6-Tab Offline PWA · AES-256-GCM Vault · Offline QR Code &amp; Live Buyer Link</p>
         </div>
         <button type="button" onclick="closeModal('guide-modal')" class="btn-secondary" style="padding:0.3rem 0.6rem;">✕</button>
       </div>
@@ -1644,23 +1657,25 @@
 
       <div id="guide-panel-about" class="hidden" style="display:flex;flex-direction:column;gap:0.55rem;font-size:0.78rem;">
         <div class="info-box info-box-emerald">
-          <strong><span class="js-app-name">Pocket Stall</span> — 4-Tab Offline Seller Workspace</strong>
-          <p style="margin:0.3rem 0 0;">Runs offline on your phone with zero starter items, zero hardcoded prices, and zero setup keys required.</p>
+          <strong><span class="js-app-name">Pocket Stall</span> — 6-Tab Offline Workspace</strong>
+          <p style="margin:0.3rem 0 0;">Runs offline on your phone with zero starter items, zero hardcoded prices, and dynamic wording for <strong>Products</strong>, <strong>Services &amp; Trades</strong>, or <strong>Both (Hybrid)</strong>.</p>
         </div>
-        <div class="info-box"><strong>📸 10-Second Quick-Drop &amp; Camera:</strong> Upload from camera button for new item photos, auto-JPEG compression, custom free-text categories, 48-hour perishable freshness countdowns, and instant <em>−1 Cash Sold</em> / <em>+1 Restock</em> buttons.</div>
-        <div class="info-box"><strong>🌐 Live Public Ad Link (Per Seller):</strong> Publish only your active listings (<code>stock &gt; 0</code>) and contact phone/email to your own unique, read-only URL (<code>?ad=...</code>). Buyers never see your orders, IOUs, expenses, profit, PIN screen, or anyone else's stock.</div>
-        <div class="info-box"><strong>📣 Scrollable Ad Display &amp; Share Card:</strong> Auto-opens after dropping a new item with <em>All Items / Latest Item</em> toggle. Tap <em>Share</em> for WhatsApp, Facebook, Email, SMS, Copy, More Apps, PNG Share Card (<code>items-for-sale-card.png</code>), or standalone HTML flyer (<code>items-for-sale-ad.html</code>).</div>
-        <div class="info-box"><strong>🧾 Orders, IOUs &amp; WhatsApp Formatting:</strong> Color-coded Unpaid / IOU, Reserved, and Paid ledger with EFT reminders. Strips <code>@</code> symbols and converts local leading-<code>0</code> numbers (e.g. <code>083…</code>) to international dial-code format (e.g. <code>2783…</code>).</div>
-        <div class="info-box"><strong>👥 Regulars &amp; Profit Summary:</strong> Auto-builds a repeat-buyer directory with broadcast lists, tracks weekly/monthly net profit vs. expenses, and supports CSV/encrypted backups, custom app renaming, and 4-digit PIN changes.</div>
+        <div class="info-box"><strong>📊 Compact Header &amp; Status Toggle:</strong> Tap <em>Status</em> next to <em>Lock</em> to show or hide live counters (Today's Cash, Pending IOU, Active Stock). <em>Offline Ready</em>, <em>Vault Active</em>, and <em>Alerts</em> live inside the <strong>Settings</strong> tab.</div>
+        <div class="info-box"><strong>🏪 My Stall (2 / 3 / 4 per row):</strong> Defaults to 2 items side by side with a compact <code>2/row · 3/row · 4/row</code> switcher. Includes 10-second Quick-Drop with both <em>Upload from camera</em> and <em>Upload from device</em>, 48h perishable countdowns, quote services (<code>R0</code> allowed), and instant <em>−1 Cash Sold</em> / <em>+1</em> buttons.</div>
+        <div class="info-box"><strong>🌐 Live Public Ad Link &amp; Gmail Fallback:</strong> Locked 2-column buyer page with full uncropped photos, custom buyer notice sub-header, full-screen item viewer, basket ordering via <strong>WhatsApp</strong>, <strong>Email Order</strong>, and <strong>Gmail</strong> web compose fallback (works even if Apple Mail is restricted).</div>
+        <div class="info-box"><strong>👥 Regulars &amp; Supabase Buyer Sync:</strong> Dynamic <em>Fresh Stock Broadcast</em> / <em>Service Broadcast</em> wording, optional buyer name &amp; contact fields on the ad link, and <strong>🔄 Sync</strong> to pull new buyers into your Repeat-Buyer Directory.</div>
+        <div class="info-box"><strong>📱 Offline QR Code Tab:</strong> Generate a scannable QR code for your custom ad link 100% offline, download it as a printable PNG, or <strong>Pin &amp; Save</strong> it to the top of your <strong>Settings</strong> tab.</div>
+        <div class="info-box"><strong>🎨 Themes &amp; Customisation:</strong> 8 colour themes (applied across headers, borders, and live ad links), 6 offline fonts, 6 stall name styles, custom ad sub-header banner, encrypted backups, and 4-digit PIN security.</div>
       </div>
 
       <div id="guide-panel-howto" class="hidden" style="display:flex;flex-direction:column;gap:0.55rem;font-size:0.78rem;">
-        <div class="info-box"><strong>1. Add Items (My Stall):</strong> Tap <em>Quick-Drop (10s)</em>, take a live photo or upload one, set your price, stock, and custom category, and optionally enable the <em>48h Perishable</em> countdown.</div>
-        <div class="info-box"><strong>2. Add Contact Info &amp; Publish:</strong> Go to <em>Summary &amp; Profit → Vault, Stall Profile &amp; Diagnostics</em>, save your phone/WhatsApp and/or email, and tap <strong>🚀 Publish / Update Live Ad</strong> to create or update your unique buyer link. Use <strong>⏸ Pause Ad</strong> or <strong>Delete Ad Link</strong> anytime.</div>
-        <div class="info-box"><strong>3. Share Ads:</strong> From <em>Ad Display</em>, tap <strong>📤 Share</strong> to send your live link, ad card text, PNG card, or standalone HTML flyer across WhatsApp, Facebook, Email, SMS, or any app.</div>
-        <div class="info-box"><strong>4. Rename App &amp; Change PIN:</strong> Update the <strong>App / Stall Name</strong> anytime, or tap <strong>🔑 Change PIN</strong> to re-encrypt all saved records under a new 4-digit password.</div>
-        <div class="info-box"><strong>5. Keep the Same Ad URL (Backup Tip):</strong> Download an encrypted <strong>Backup</strong> from <em>Vault, Stall Profile &amp; Diagnostics</em>. If you ever clear browser/app data or switch phones without restoring that backup, publishing again will generate a new URL instead of keeping your old one.</div>
-        <div class="info-box"><strong>6. Permissions:</strong> Use Upload from camera to attach item photos. Notifications (if enabled) are strictly local alerts on your own device and never share any app link.</div>
+        <div class="info-box"><strong>1. Pick Business Type &amp; Contact Info:</strong> Open <strong>Settings</strong>, choose <em>Products</em>, <em>Services &amp; Trades</em>, or <em>Both</em>, add your custom buyer notice sub-header, enter your WhatsApp phone and/or email, and tap <strong>Save App Settings</strong>.</div>
+        <div class="info-box"><strong>2. Add Items or Services (My Stall):</strong> Tap <em>Quick-Drop (10s)</em>, attach a photo via camera or device, set your price/rate and category, and save. Use the <code>2/row · 3/row · 4/row</code> toggle to adjust your grid.</div>
+        <div class="info-box"><strong>3. Check Live Counters:</strong> Tap <strong>📊 Status</strong> next to <strong>🔒 Lock</strong> anytime to reveal or hide <em>Today's Cash</em>, <em>Pending IOU</em>, and <em>Active Stock</em>.</div>
+        <div class="info-box"><strong>4. Publish &amp; Share Your Live Link:</strong> Go to <strong>Summary</strong> and tap <strong>🚀 Publish / Update Live Ad</strong>. Buyers can tick items and order via <strong>WhatsApp</strong>, <strong>Email Order</strong>, or <strong>Gmail</strong> (handy if Apple Mail is restricted).</div>
+        <div class="info-box"><strong>5. Create &amp; Pin Your QR Code:</strong> Open the <strong>QR code</strong> tab to generate your ad link's QR code offline, tap <strong>Pin &amp; Save to Settings</strong> to keep it handy, or tap <strong>Download PNG</strong> to print it.</div>
+        <div class="info-box"><strong>6. Sync Regular Buyers:</strong> Open <strong>Regulars</strong> and tap <strong>🔄 Sync</strong> to pull buyers who submitted their optional name/contact when ordering through your live link.</div>
+        <div class="info-box"><strong>7. Backup &amp; Alerts:</strong> In <strong>Settings</strong>, check <em>Offline Ready / Vault Active / Alerts</em>, run built-in Diagnostics, change your 4-digit PIN, or save an encrypted <strong>Backup</strong> to preserve your records and ad URL.</div>
       </div>
 
       <div id="guide-panel-privacy" class="hidden" style="display:flex;flex-direction:column;gap:0.55rem;font-size:0.78rem;">
@@ -5454,6 +5469,17 @@ const qrEncodeMatrix = (function () {
         navigator.clipboard.writeText(url).then(() => showToast('📋 Link copied!')).catch(() => showToast('Copy failed — long-press the URL to copy.'));
       } else {
         showToast('Long-press the URL to copy.');
+      }
+    }
+
+    function toggleStatusKpis() {
+      const kpis = document.getElementById('header-status-kpis');
+      const btn = document.getElementById('btn-toggle-status');
+      if (!kpis) return;
+      const isHidden = kpis.classList.toggle('hidden');
+      if (btn) {
+        btn.setAttribute('aria-expanded', String(!isHidden));
+        btn.classList.toggle('active', !isHidden);
       }
     }
 </script>
