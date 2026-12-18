@@ -870,16 +870,16 @@
       <button type="button" id="nav-tab-regulars" class="nav-tab-btn" onclick="switchMainTab('regulars')"><span class="tab-ico">👥</span><span class="tab-lbl">Regulars</span></button>
       <button type="button" id="nav-tab-summary" class="nav-tab-btn" onclick="switchMainTab('summary')"><span class="tab-ico">📊</span><span class="tab-lbl">Summary</span></button>
       <button type="button" id="nav-tab-settings" class="nav-tab-btn" onclick="switchMainTab('settings')"><span class="tab-ico">⚙️</span><span class="tab-lbl">Settings</span></button>
-      <button type="button" id="nav-tab-qrcode" class="nav-tab-btn" onclick="switchMainTab('qrcode')"><span class="tab-ico">📱</span><span class="tab-lbl">QR code</span></button>
+      <button type="button" id="nav-tab-qrcode" class="nav-tab-btn" onclick="switchMainTab('qrcode')"><span class="tab-ico">🔗</span><span class="tab-lbl">Ad Link</span></button>
     </nav>
 
     <!-- ==================== TAB 1: MY STALL ==================== -->
     <section id="panel-stall">
       <div id="business-type-notice" class="info-box" style="margin-bottom:0.75rem;background:#fffbeb;border:1px solid #fcd34d;color:#78350f;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
         <div style="font-size:0.78rem;line-height:1.4;font-weight:600;">
-          <strong>⚙️ Setup needed:</strong> Please select your type of business (Products, Services &amp; Trades, or Both) in the <strong>Settings</strong> tab first and tap <strong>Save App Settings</strong>.
+          <strong>⚙️ Setup needed:</strong> Please select your type of business (Products, Services &amp; Trades, or Both) in the <strong>Ad Link</strong> tab (Step 1) and tap <strong>Save Ad Settings</strong>.
         </div>
-        <button type="button" onclick="switchMainTab('settings')" class="btn-primary" style="padding:0.38rem 0.72rem;font-size:0.74rem;white-space:nowrap;">Open Settings →</button>
+        <button type="button" onclick="switchMainTab('qrcode')" class="btn-primary" style="padding:0.38rem 0.72rem;font-size:0.74rem;white-space:nowrap;">Open Ad Link →</button>
       </div>
       <div class="toolbar">
         <div class="filter-pills" id="stall-category-pills"></div>
@@ -1024,30 +1024,10 @@
         </div>
       </div>
 
-      <!-- Live Public Ad Link (stays at the bottom of Summary) -->
-      <div class="panel-card" id="summary-live-link-card" style="margin-top:1rem;">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.4rem;margin-bottom:0.55rem;">
-          <div>
-            <h3 style="margin:0;font-size:0.92rem;font-weight:800;">🌐 Live Public Ad Link</h3>
-            <p style="margin:0.12rem 0 0;font-size:0.71rem;color:var(--text-muted);">Publishes <strong>only</strong> your active listings &amp; contact phone/email to a unique read-only link. Your orders, IOUs, expenses, profit &amp; 4-digit PIN stay encrypted on this device.</p>
-          </div>
-          <span id="supabase-ad-status-pill" class="pill pill-slate">Ready</span>
-        </div>
-        <div id="supabase-live-link-box" class="hidden info-box info-box-emerald" style="margin-bottom:0.55rem;font-size:0.76rem;word-break:break-all;">
-          <div style="font-weight:800;margin-bottom:0.2rem;">Your Secured Buyer Ad Link:</div>
-          <a id="supabase-live-link-anchor" href="#" target="_blank" rel="noopener noreferrer" onclick="return openExternalBrowserLink(event, this.href);" style="color:var(--emerald-800);font-weight:700;text-decoration:underline;"></a>
-          <div id="supabase-last-synced" style="font-size:0.68rem;color:var(--emerald-700);margin-top:0.2rem;"></div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
-          <button type="button" onclick="publishAdToSupabase()" class="btn-primary" style="padding:0.48rem 0.85rem;font-size:0.76rem;">🚀 Publish / Update Live Ad</button>
-          <button type="button" id="btn-supabase-toggle-active" onclick="toggleSupabaseAdActive()" class="btn-secondary" style="padding:0.48rem 0.75rem;font-size:0.76rem;">⏸ Pause Ad</button>
-          <button type="button" onclick="deleteSupabaseAd()" class="btn-danger" style="padding:0.48rem 0.75rem;font-size:0.76rem;">Delete Ad Link</button>
-        </div>
-        <div id="supabase-msg" style="margin-top:0.45rem;font-size:0.73rem;font-weight:700;color:var(--text-muted);min-height:1rem;"></div>
-      </div>
     </section>
 
     <!-- ==================== TAB 5: SETTINGS (VAULT, PROFILE & DIAGNOSTICS) ==================== -->
+    <!-- ==================== TAB 5: SETTINGS (STATUS, SAVED QR, VAULT & DIAGNOSTICS) ==================== -->
     <section id="panel-settings" class="hidden">
       <div class="panel-card" style="margin-bottom:0.85rem;">
         <h2 style="margin:0 0 0.55rem;font-size:0.95rem;font-weight:800;">🛡️ App, Vault &amp; Alert Status</h2>
@@ -1057,25 +1037,46 @@
           <button type="button" id="perm-notif-pill" class="pill pill-slate" onclick="openPermissionsModal()" style="cursor:pointer;">🔔 Alerts: Off</button>
         </div>
       </div>
+
       <div id="settings-saved-qr-card" class="panel-card" style="margin-bottom:0.85rem;">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.55rem;">
           <h2 style="margin:0;font-size:0.95rem;font-weight:800;">📌 Saved Ad QR Code</h2>
-          <button type="button" onclick="switchMainTab('qrcode')" class="btn-secondary" style="font-size:0.75rem;padding:0.35rem 0.65rem;">Open QR code tab →</button>
+          <button type="button" onclick="switchMainTab('qrcode')" class="btn-secondary" style="font-size:0.75rem;padding:0.35rem 0.65rem;">Open Ad Link →</button>
         </div>
-        <div id="settings-saved-qr-body" style="font-size:0.82rem;color:var(--text-muted);">No QR code pinned yet. Open the <strong>QR code</strong> tab to generate and pin your custom ad link QR code here.</div>
+        <div id="settings-saved-qr-body" style="font-size:0.82rem;color:var(--text-muted);">No QR code pinned yet. Open the <strong>Ad Link</strong> tab (Step 5) to generate and pin your QR code here.</div>
       </div>
+
       <div class="panel-card">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.65rem;margin-bottom:0.75rem;">
-          <h2 style="margin:0;font-size:0.95rem;font-weight:800;">🔐 Vault, Stall Profile &amp; Diagnostics</h2>
-          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
-            <button type="button" onclick="openChangePinModal()" class="btn-secondary">🔑 Change PIN</button>
-            <button type="button" onclick="exportEncryptedVault()" class="btn-secondary">💾 Backup</button>
-            <label class="btn-secondary" style="cursor:pointer;">📂 Restore<input type="file" accept=".json,application/json" class="hidden" onchange="handleImportVaultFile(event)" /></label>
-            <button type="button" onclick="runSelfTestsAndDisplay()" class="btn-secondary">🧪 Run Self-Tests</button>
-            <button type="button" onclick="openModal('reset-vault-modal')" class="btn-danger">Reset Vault</button>
+        <h2 style="margin:0 0 0.25rem;font-size:0.95rem;font-weight:800;">🔐 Vault, Backup &amp; Diagnostics</h2>
+        <p style="margin:0 0 0.7rem;font-size:0.75rem;color:var(--text-muted);">Keep your encrypted backup safe so you never lose your sales history or ad link URL.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+          <button type="button" onclick="openChangePinModal()" class="btn-secondary">🔑 Change PIN</button>
+          <button type="button" onclick="exportEncryptedVault()" class="btn-secondary">💾 Backup</button>
+          <label class="btn-secondary" style="cursor:pointer;">📂 Restore<input type="file" accept=".json,application/json" class="hidden" onchange="handleImportVaultFile(event)" /></label>
+          <button type="button" onclick="runSelfTestsAndDisplay()" class="btn-secondary">🧪 Run Self-Tests</button>
+          <button type="button" onclick="openModal('reset-vault-modal')" class="btn-danger">Reset Vault</button>
+        </div>
+        <div id="self-test-output" class="info-box hidden" style="margin-top:0.75rem;font-size:0.75rem;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: AD LINK (UNIFIED 5-STEP SETUP, PUBLISH & QR CODE) ==================== -->
+    <section id="panel-qrcode" class="hidden">
+      <div class="panel-card" style="margin-bottom:0.8rem;background:linear-gradient(135deg,var(--emerald-50),#ffffff);border:1.5px solid var(--emerald-600);">
+        <h2 style="margin:0 0 0.2rem;font-size:1.04rem;font-weight:900;color:var(--emerald-950);">🔗 Set Up &amp; Update Your Ad Link</h2>
+        <p style="margin:0;font-size:0.77rem;color:var(--text-muted);">Everything for your live buyer link is right here. Follow Steps <strong>1 → 5</strong> below.</p>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:0.8rem;">
+        
+        <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.7rem;">
+          <span style="width:28px;height:28px;border-radius:999px;background:var(--emerald-700);color:#fff;font-weight:900;font-size:0.86rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">1</span>
+          <div>
+            <h3 style="margin:0;font-size:0.94rem;font-weight:800;color:var(--text-main);">Your Shop & Business Type</h3>
+            <p style="margin:0.1rem 0 0;font-size:0.72rem;color:var(--text-muted);">Choose your stall name, currency, and whether you sell products or services.</p>
           </div>
         </div>
-        <div class="form-row-2">
+                <div class="form-row-2">
           <div class="form-group" style="margin-bottom:0;">
             <label class="form-label" for="setting-stall-name">App / Stall Name</label>
             <input id="setting-stall-name" type="text" class="form-control" placeholder="e.g. Pocket Stall" maxlength="40" onchange="saveStallSettings()" />
@@ -1105,7 +1106,19 @@
             <input id="setting-service-area" type="text" class="form-control" placeholder="e.g. Southern Suburbs, Cape Town" maxlength="60" onchange="saveStallSettings()" />
           </div>
         </div>
-        <div class="form-group" style="margin-top:0.65rem;margin-bottom:0;">
+
+      </div>
+
+      <div class="panel-card" style="margin-bottom:0.8rem;">
+        
+        <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.7rem;">
+          <span style="width:28px;height:28px;border-radius:999px;background:var(--emerald-700);color:#fff;font-weight:900;font-size:0.86rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">2</span>
+          <div>
+            <h3 style="margin:0;font-size:0.94rem;font-weight:800;color:var(--text-main);">Buyer Notice & Contact Details</h3>
+            <p style="margin:0.1rem 0 0;font-size:0.72rem;color:var(--text-muted);">Add your WhatsApp number or email so buyers can tap to order.</p>
+          </div>
+        </div>
+                <div class="form-group" style="margin-top:0.65rem;margin-bottom:0;">
           <label class="form-label" for="setting-ad-subheader">Ad Link Custom Sub-Header / Buyer Notice (Optional)</label>
           <textarea id="setting-ad-subheader" rows="2" maxlength="220" class="form-control" placeholder="e.g. Open Mon–Sat 08:00–17:00 • Free local delivery • EFT &amp; Cash accepted" onchange="saveStallSettings()"></textarea>
         </div>
@@ -1119,7 +1132,19 @@
             <input id="setting-contact-email" type="email" class="form-control" placeholder="e.g. seller@example.com" onchange="saveStallSettings()" />
           </div>
         </div>
-        <div style="margin-top:0.85rem;padding-top:0.85rem;border-top:1px solid var(--border);">
+
+      </div>
+
+      <div class="panel-card" style="margin-bottom:0.8rem;">
+        
+        <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.7rem;">
+          <span style="width:28px;height:28px;border-radius:999px;background:var(--emerald-700);color:#fff;font-weight:900;font-size:0.86rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">3</span>
+          <div>
+            <h3 style="margin:0;font-size:0.94rem;font-weight:800;color:var(--text-main);">Look & Style — Then Save</h3>
+            <p style="margin:0.1rem 0 0;font-size:0.72rem;color:var(--text-muted);">Pick a colour theme, font, and style for both your app and ad link.</p>
+          </div>
+        </div>
+                <div style="margin-top:0;">
           <h3 style="margin:0 0 0.5rem;font-size:0.88rem;font-weight:800;">🎨 Colour Scheme &amp; Stall Name Style</h3>
           <div class="form-group" style="margin-bottom:0.65rem;">
             <label class="form-label" for="setting-theme">Colour Scheme</label>
@@ -1173,21 +1198,60 @@
             <div style="font-size:0.7rem;opacity:0.86;margin-top:0.15rem;">Live preview · Applies to app &amp; ad link</div>
           </div>
         </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem;">
-          <span style="font-size:0.71rem;color:var(--text-muted);">Renaming &amp; style updates apply to the header, lock screen, Ad Display, and your live link.</span>
-          <button type="button" onclick="saveStallSettings()" class="btn-primary" style="padding:0.45rem 0.9rem;font-size:0.78rem;">💾 Save App Settings</button>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-top:0.8rem;">
+          <span style="font-size:0.71rem;color:var(--text-muted);">Tap Save before publishing in Step 4.</span>
+          <button type="button" onclick="saveStallSettings()" class="btn-primary" style="padding:0.52rem 1rem;font-size:0.8rem;">💾 Save Ad Settings</button>
         </div>
-        <div id="self-test-output" class="info-box hidden" style="margin-top:0.75rem;font-size:0.75rem;"></div>
       </div>
-    </section>
 
-    <!-- ==================== TAB 6: QR CODE GENERATOR & PIN TO SETTINGS ==================== -->
-    <section id="panel-qrcode" class="hidden">
+      <div class="panel-card" style="margin-bottom:0.8rem;">
+        
+        <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.7rem;">
+          <span style="width:28px;height:28px;border-radius:999px;background:var(--emerald-700);color:#fff;font-weight:900;font-size:0.86rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">4</span>
+          <div>
+            <h3 style="margin:0;font-size:0.94rem;font-weight:800;color:var(--text-main);">Publish or Update Your Live Link</h3>
+            <p style="margin:0.1rem 0 0;font-size:0.72rem;color:var(--text-muted);">Any time you change stock, prices, or style, tap Publish to update buyers.</p>
+          </div>
+        </div>
+        <div id="adlink-step4-host">
+                <!-- Live Public Ad Link (stays at the bottom of Summary) -->
+      <div id="summary-live-link-card" style="margin-top:0;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.4rem;margin-bottom:0.55rem;">
+          <div>
+            <h3 style="margin:0;font-size:0.92rem;font-weight:800;">🌐 Live Public Ad Link</h3>
+            <p style="margin:0.12rem 0 0;font-size:0.71rem;color:var(--text-muted);">Publishes <strong>only</strong> your active listings &amp; contact phone/email to a unique read-only link. Your orders, IOUs, expenses, profit &amp; 4-digit PIN stay encrypted on this device.</p>
+          </div>
+          <span id="supabase-ad-status-pill" class="pill pill-slate">Ready</span>
+        </div>
+        <div id="supabase-live-link-box" class="hidden info-box info-box-emerald" style="margin-bottom:0.55rem;font-size:0.76rem;word-break:break-all;">
+          <div style="font-weight:800;margin-bottom:0.2rem;">Your Secured Buyer Ad Link:</div>
+          <a id="supabase-live-link-anchor" href="#" target="_blank" rel="noopener noreferrer" onclick="return openExternalBrowserLink(event, this.href);" style="color:var(--emerald-800);font-weight:700;text-decoration:underline;"></a>
+          <div id="supabase-last-synced" style="font-size:0.68rem;color:var(--emerald-700);margin-top:0.2rem;"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <button type="button" onclick="publishAdToSupabase()" class="btn-primary" style="padding:0.48rem 0.85rem;font-size:0.76rem;">🚀 Publish / Update Live Ad</button>
+          <button type="button" id="btn-supabase-toggle-active" onclick="toggleSupabaseAdActive()" class="btn-secondary" style="padding:0.48rem 0.75rem;font-size:0.76rem;">⏸ Pause Ad</button>
+          <button type="button" onclick="deleteSupabaseAd()" class="btn-danger" style="padding:0.48rem 0.75rem;font-size:0.76rem;">Delete Ad Link</button>
+        </div>
+        <div id="supabase-msg" style="margin-top:0.45rem;font-size:0.73rem;font-weight:700;color:var(--text-muted);min-height:1rem;"></div>
+      </div>
+
+        </div>
+      </div>
+
       <div class="panel-card" style="text-align:center;">
-        <h2 style="margin:0 0 0.25rem;font-size:1.05rem;font-weight:900;">📱 Custom Ad Link QR Code</h2>
-        <p style="margin:0 0 0.85rem;font-size:0.8rem;color:var(--text-muted);">Generated 100% offline on your phone. Print it, share it, or pin it to your Settings tab for walk-in buyers to scan.</p>
-
-        <div class="form-group" style="text-align:left;max-width:460px;margin:0 auto 0.85rem;">
+        <div style="text-align:left;">
+          
+        <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.7rem;">
+          <span style="width:28px;height:28px;border-radius:999px;background:var(--emerald-700);color:#fff;font-weight:900;font-size:0.86rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">5</span>
+          <div>
+            <h3 style="margin:0;font-size:0.94rem;font-weight:800;color:var(--text-main);">QR Code & Easy Sharing</h3>
+            <p style="margin:0.1rem 0 0;font-size:0.72rem;color:var(--text-muted);">Generated 100% offline. Print it, share it, or pin it to Settings.</p>
+          </div>
+        </div>
+        </div>
+        <div class="form-group" style="text-align:left;max-width:460px;margin:0 auto 0.8rem;">
           <label class="form-label" for="qr-url-input">Ad Link URL</label>
           <div style="display:flex;gap:0.4rem;">
             <input id="qr-url-input" type="url" class="form-control" placeholder="https://pocket-stall.vercel.app/?ad=..." oninput="renderQrPreview()" />
@@ -1196,9 +1260,9 @@
           <div id="qr-status-msg" style="font-size:0.74rem;color:var(--text-muted);margin-top:0.35rem;"></div>
         </div>
 
-        <div style="display:inline-flex;flex-direction:column;align-items:center;background:#fff;border:2px solid #e2e8f0;border-radius:1rem;padding:1rem;box-shadow:0 6px 20px rgba(15,23,42,0.06);margin-bottom:0.9rem;max-width:100%;">
+        <div style="display:inline-flex;flex-direction:column;align-items:center;background:#fff;border:2px solid #e2e8f0;border-radius:1rem;padding:0.9rem;box-shadow:0 6px 20px rgba(15,23,42,0.06);margin-bottom:0.85rem;max-width:100%;">
           <div id="qr-stall-title-label" style="font-size:0.92rem;font-weight:900;color:#0f172a;margin-bottom:0.45rem;">Pocket Stall</div>
-          <canvas id="qr-preview-canvas" width="260" height="260" style="width:220px;max-width:72vw;height:auto;image-rendering:pixelated;border-radius:0.35rem;background:#fff;"></canvas>
+          <canvas id="qr-preview-canvas" width="260" height="260" style="width:210px;max-width:70vw;height:auto;image-rendering:pixelated;border-radius:0.35rem;background:#fff;"></canvas>
           <div id="qr-url-caption" style="font-size:0.66rem;color:#64748b;margin-top:0.45rem;max-width:240px;word-break:break-all;line-height:1.3;"></div>
         </div>
 
@@ -1210,7 +1274,6 @@
         </div>
       </div>
     </section>
-  </div>
 
   <!-- ==================== MODAL: 10-SECOND QUICK-DROP (CAMERA / UPLOAD / EDIT) ==================== -->
   <div id="quickdrop-modal" class="hidden modal-backdrop">
@@ -1673,7 +1736,7 @@
         <div class="info-box"><strong>1. Pick Business Type &amp; Contact Info:</strong> Open <strong>Settings</strong>, choose <em>Products</em>, <em>Services &amp; Trades</em>, or <em>Both</em>, add your custom buyer notice sub-header, enter your WhatsApp phone and/or email, and tap <strong>Save App Settings</strong>.</div>
         <div class="info-box"><strong>2. Add Items or Services (My Stall):</strong> Tap <em>Quick-Drop (10s)</em>, attach a photo via camera or device, set your price/rate and category, and save. Use the <code>2/row · 3/row · 4/row</code> toggle to adjust your grid.</div>
         <div class="info-box"><strong>3. Check Live Counters:</strong> Tap <strong>📊 Status</strong> next to <strong>🔒 Lock</strong> anytime to reveal or hide <em>Today's Cash</em>, <em>Pending IOU</em>, and <em>Active Stock</em>.</div>
-        <div class="info-box"><strong>4. Publish &amp; Share Your Live Link:</strong> Go to <strong>Summary</strong> and tap <strong>🚀 Publish / Update Live Ad</strong>. Buyers can tick items and order via <strong>WhatsApp</strong>, <strong>Email Order</strong>, or <strong>Gmail</strong> (handy if Apple Mail is restricted).</div>
+        <div class="info-box"><strong>4. Publish &amp; Share Your Live Link:</strong> Open the <strong>Ad Link</strong> tab and follow Steps <strong>1 → 5</strong> to customize, save, publish, and grab your QR code. Buyers can tick items and order via <strong>WhatsApp</strong>, <strong>Email Order</strong>, or <strong>Gmail</strong> (handy if Apple Mail is restricted).</div>
         <div class="info-box"><strong>5. Create &amp; Pin Your QR Code:</strong> Open the <strong>QR code</strong> tab to generate your ad link's QR code offline, tap <strong>Pin &amp; Save to Settings</strong> to keep it handy, or tap <strong>Download PNG</strong> to print it.</div>
         <div class="info-box"><strong>6. Sync Regular Buyers:</strong> Open <strong>Regulars</strong> and tap <strong>🔄 Sync</strong> to pull buyers who submitted their optional name/contact when ordering through your live link.</div>
         <div class="info-box"><strong>7. Backup &amp; Alerts:</strong> In <strong>Settings</strong>, check <em>Offline Ready / Vault Active / Alerts</em>, run built-in Diagnostics, change your 4-digit PIN, or save an encrypted <strong>Backup</strong> to preserve your records and ad URL.</div>
@@ -2478,7 +2541,7 @@
       if (tab === 'settings' || tab === 'summary') populateSettings();
       if (tab === 'settings') renderSettingsSavedQrCard();
       if (tab === 'regulars') syncBuyerInquiriesFromSupabase(false);
-      if (tab === 'qrcode') initAndRenderQrTab();
+      if (tab === 'qrcode') { populateSettings(); initAndRenderQrTab(); }
     }
 
     function getEffectiveBroadcastWording() {
