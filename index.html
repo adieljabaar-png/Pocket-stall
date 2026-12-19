@@ -1190,8 +1190,12 @@
       padding: 18px !important;
     }
 
+    .kpi-grid.hidden,
+    #header-status-kpis.hidden {
+      display: none !important;
+    }
+
     .kpi-grid {
-      display: grid !important;
       grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
       gap: 12px !important;
       margin-bottom: 18px !important;
@@ -6516,16 +6520,39 @@ ${POCKET_STALL_APP_URL}`;
           const meta = PRO_TAB_META[tab] || PRO_TAB_META.stall;
           const tEl = document.getElementById('topbar-title');
           const sEl = document.getElementById('topbar-subtitle');
-          if (tEl) tEl.textContent = meta.title;
+          const userStallName = (typeof getCurrentAppName === 'function' ? getCurrentAppName() : '') || 'Pocket Stall';
+          if (tEl) tEl.textContent = (tab === 'stall') ? userStallName : meta.title;
           if (sEl) sEl.textContent = meta.subtitle;
           closeProMoreMenu();
           refreshProIcons();
         };
       }
+      function syncProTopbarStallName() {
+        const stallPanel = document.getElementById('panel-stall');
+        const tEl = document.getElementById('topbar-title');
+        if (tEl && stallPanel && !stallPanel.classList.contains('hidden')) {
+          const name = (typeof getCurrentAppName === 'function' ? getCurrentAppName() : '') || 'Pocket Stall';
+          tEl.textContent = name;
+        }
+      }
+
+      const origApplyBranding = window.applyAppNameBranding;
+      if (typeof origApplyBranding === 'function') {
+        window.applyAppNameBranding = function() {
+          const res = origApplyBranding.apply(this, arguments);
+          syncProTopbarStallName();
+          return res;
+        };
+      }
+
       document.addEventListener('DOMContentLoaded', () => {
         refreshProIcons();
+        syncProTopbarStallName();
       });
-      setTimeout(refreshProIcons, 60);
+      setTimeout(() => {
+        refreshProIcons();
+        syncProTopbarStallName();
+      }, 60);
     })();
 </script>
 </body>
