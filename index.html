@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#065f46" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -855,8 +855,43 @@
       color: var(--text);
       margin: 0;
       padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+      touch-action: pan-y;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, a, label, select, input, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+
+    #app-main, .pro-workspace, .pro-content {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* Prevent iOS auto-zoom on form field focus */
+    @media (max-width: 920px) {
+      input:not([type="checkbox"]):not([type="radio"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
+
+    /* Compact bars in landscape phone orientation */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .pro-topbar { height: 48px !important; }
+      .pro-bottom-nav { height: calc(54px + env(safe-area-inset-bottom)) !important; }
+      .pro-content {
+        padding-top: 10px !important;
+        padding-bottom: calc(68px + env(safe-area-inset-bottom)) !important;
+      }
     }
 
     /* Hide legacy clearance row inside pro shell */
@@ -1191,7 +1226,8 @@
     }
 
     .kpi-grid.hidden,
-    #header-status-kpis.hidden {
+    #header-status-kpis.hidden,
+    #pin-default-hint.hidden {
       display: none !important;
     }
 
@@ -2538,6 +2574,7 @@
         <div id="pin-lock-icon" style="font-size:1.7rem;margin-bottom:0.2rem;">🔐</div>
         <h2 id="pin-screen-title" style="margin:0;font-size:1.1rem;font-weight:800;">Unlock Seller Vault</h2>
         <p id="pin-screen-subtitle" style="margin:0.25rem 0 0;font-size:0.76rem;color:#94a3b8;">Enter your 4-digit PIN</p>
+        <div id="pin-default-hint" class="hidden" style="display:inline-flex;align-items:center;gap:0.4rem;margin-top:0.55rem;padding:0.32rem 0.72rem;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);color:#a7f3d0;font-size:0.76rem;font-weight:700;letter-spacing:0.02em;">Default PIN: <span style="color:#ffffff;font-weight:900;letter-spacing:0.14em;">1234</span></div>
       </div>
       <div id="pin-mode-picker" class="mode-pick-wrap hidden">
         <div class="mode-pick-label">What do you offer?</div>
@@ -2624,6 +2661,7 @@
           short_name: 'Pocket Stall',
           start_url: '.',
           display: 'standalone',
+          orientation: 'any',
           background_color: '#f5f5f4',
           theme_color: '#065f46',
           icons: [
@@ -3043,8 +3081,9 @@
         pinMode = 'setup-first';
         document.getElementById('pin-lock-icon').textContent = '🛡️';
         document.getElementById('pin-screen-title').textContent = 'Create 4-Digit Seller PIN';
-        document.getElementById('pin-screen-subtitle').textContent = 'Encrypt your offline stall vault';
+        document.getElementById('pin-screen-subtitle').textContent = 'Default PIN is 1234 · Change it anytime in Setup';
         document.getElementById('pin-reset-link-wrap').classList.add('hidden');
+        const dh = document.getElementById('pin-default-hint'); if (dh) dh.classList.remove('hidden');
         const mp = document.getElementById('pin-mode-picker'); if (mp) mp.classList.remove('hidden');
       } else {
         pinMode = 'unlock';
@@ -3052,6 +3091,7 @@
         document.getElementById('pin-screen-title').textContent = 'Unlock Seller Vault';
         document.getElementById('pin-screen-subtitle').textContent = 'Enter your 4-digit PIN';
         document.getElementById('pin-reset-link-wrap').classList.remove('hidden');
+        const dh = document.getElementById('pin-default-hint'); if (dh) dh.classList.add('hidden');
         const mp = document.getElementById('pin-mode-picker'); if (mp) mp.classList.add('hidden');
       }
       updatePinDots();
@@ -3075,6 +3115,7 @@
       if (pinMode === 'setup-first') {
         pendingPin = pinBuf; pinBuf = ''; pinMode = 'setup-confirm'; updatePinDots();
         document.getElementById('pin-screen-title').textContent = 'Confirm 4-Digit PIN';
+        document.getElementById('pin-screen-subtitle').textContent = 'Re-enter your 4-digit PIN to lock your vault';
         return;
       }
       if (pinMode === 'setup-confirm') {
@@ -6476,6 +6517,32 @@ ${POCKET_STALL_APP_URL}`;
       settings: { title: 'Setup & Customization', subtitle: 'Store details, appearance, vault, PIN & backups' },
       qrcode: { title: 'Ad Link & QR', subtitle: 'Style sync, live buyer link & offline QR sharing' }
     };
+
+
+    // Disable pinch-zoom & double-tap zoom while keeping vertical scrolling and landscape rotation smooth
+    (function disableAppZoom() {
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(evt => {
+        document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+      });
+      document.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 280) {
+          const target = e.target;
+          const isFormEl = target && target.closest && target.closest('input, textarea, select, button, a, label');
+          if (!isFormEl) e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+      document.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || e.metaKey) e.preventDefault();
+      }, { passive: false });
+    })();
 
     function refreshProIcons() {
       try {
