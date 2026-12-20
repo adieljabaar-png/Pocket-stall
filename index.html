@@ -1945,6 +1945,81 @@
       .welcome-tab-chip { padding: 8px 2px; font-size: 10px; }
     }
 
+
+    /* ==================== SOCIAL & ADVERTISING CHANNELS ==================== */
+    .chan-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+    .chan-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .chan-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pub-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 12.8px;
+    }
+    .pub-item-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .pub-platform-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .pub-platform-btn:hover { background: var(--emerald-50); border-color: var(--emerald-600); color: var(--emerald-800); }
+    .pub-platform-btn.posted { background: var(--emerald-50); border-color: var(--emerald-500); color: var(--emerald-800); }
+    @media (max-width: 600px) {
+      .chan-row { grid-template-columns: auto 1fr; }
+      .chan-row .chan-toggle { grid-column: 1 / -1; justify-self: flex-end; }
+    }
+
   </style>
 
 </head>
@@ -1971,7 +2046,7 @@
           <i data-lucide="receipt"></i><span>Orders &amp; IOUs</span>
         </button>
         <button type="button" id="side-tab-regulars" class="pro-nav-btn" onclick="switchMainTab('regulars')">
-          <i data-lucide="users"></i><span>Regulars</span>
+          <i data-lucide="users"></i><span>Customers</span>
         </button>
         <button type="button" id="side-tab-summary" class="pro-nav-btn" onclick="switchMainTab('summary')">
           <i data-lucide="bar-chart-3"></i><span>Summary</span>
@@ -2025,6 +2100,9 @@
               <button type="button" class="pro-menu-item" role="menuitem" onclick="closeProMoreMenu();switchMainTab('qrcode')">
                 <i data-lucide="qr-code"></i><span>Ad Link &amp; QR</span>
               </button>
+              <button type="button" class="pro-menu-item" role="menuitem" onclick="closeProMoreMenu();openPublishModal()">
+                <i data-lucide="send"></i><span>Publish Items to Platforms</span>
+              </button>
               <button type="button" class="pro-menu-item" role="menuitem" onclick="closeProMoreMenu();openAdDisplayModal('all', false)">
                 <i data-lucide="smartphone"></i><span>Buyer Ad Preview</span>
               </button>
@@ -2055,7 +2133,7 @@
         <nav class="nav-tabs" aria-hidden="true">
           <button type="button" id="nav-tab-stall" class="nav-tab-btn active" onclick="switchMainTab('stall')"><span class="tab-ico"></span><span class="tab-lbl">My Stall</span></button>
           <button type="button" id="nav-tab-orders" class="nav-tab-btn" onclick="switchMainTab('orders')"><span class="tab-ico"></span><span class="tab-lbl">Orders</span></button>
-          <button type="button" id="nav-tab-regulars" class="nav-tab-btn" onclick="switchMainTab('regulars')"><span class="tab-ico"></span><span class="tab-lbl">Regulars</span></button>
+          <button type="button" id="nav-tab-regulars" class="nav-tab-btn" onclick="switchMainTab('regulars')"><span class="tab-ico"></span><span class="tab-lbl">Customers</span></button>
           <button type="button" id="nav-tab-summary" class="nav-tab-btn" onclick="switchMainTab('summary')"><span class="tab-ico"></span><span class="tab-lbl">Summary</span></button>
           <button type="button" id="nav-tab-settings" class="nav-tab-btn" onclick="switchMainTab('settings')"><span class="tab-ico"></span><span class="tab-lbl">Setup</span></button>
           <button type="button" id="nav-tab-qrcode" class="nav-tab-btn" onclick="switchMainTab('qrcode')"><span class="tab-ico"></span><span class="tab-lbl">Ad Link</span></button>
@@ -2128,7 +2206,7 @@
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;align-items:start;">
             <div class="panel-card">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
-                <h2 style="margin:0;font-size:0.95rem;font-weight:800;">Repeat-Buyer Directory</h2>
+                <h2 style="margin:0;font-size:0.95rem;font-weight:800;">Customer Directory</h2>
                 <div style="display:flex;align-items:center;gap:0.35rem;">
                   <button type="button" onclick="syncBuyerInquiriesFromSupabase(true)" class="btn-secondary" style="padding:0.3rem 0.6rem !important;font-size:0.72rem !important;" title="Sync new WhatsApp / Email buyers">Sync</button>
                   <span id="regulars-count-pill" class="pill pill-emerald">0 buyers</span>
@@ -2434,6 +2512,7 @@
                 <button type="button" class="btn-secondary" onclick="exportSummaryCsv()">Export CSV Report</button>
                 <button type="button" class="btn-secondary" onclick="openModal('expense-modal')">+ Record Expense</button>
                 <button type="button" class="btn-secondary" onclick="switchMainTab('qrcode')">Ad Link &amp; QR</button>
+                <button type="button" class="btn-primary" style="grid-column:1 / -1;" onclick="openPublishModal()">Publish Selected Items to Platforms</button>
               </div>
             </div>
           </div>
@@ -2577,7 +2656,37 @@
             </div>
           </div>
 
-          <!-- Vault, PIN & Diagnostics -->
+          <!-- Social & Advertising Platforms -->
+          <div class="panel-card" style="margin-bottom:0.85rem;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+              <div>
+                <h2 style="margin:0;font-size:0.95rem;font-weight:800;">Social &amp; Advertising Platforms</h2>
+                <p style="margin:0.15rem 0 0;font-size:0.74rem;color:var(--text-muted);">Save your Facebook, WhatsApp, Instagram, TikTok, or any custom platform details. Toggle on the ones you want ready for one-tap publishing.</p>
+              </div>
+              <button type="button" class="btn-secondary" style="font-size:0.74rem !important;padding:0.36rem 0.7rem !important;" onclick="openPublishModal()">Publish Selected Items →</button>
+            </div>
+            <div id="setup-channels-list" style="display:flex;flex-direction:column;gap:0.55rem;"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem;align-items:flex-end;">
+              <div class="form-group" style="margin-bottom:0;flex:1;min-width:130px;">
+                <label class="form-label" for="custom-chan-name">Other Platform Name</label>
+                <input id="custom-chan-name" type="text" class="form-control" maxlength="30" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;flex:2;min-width:170px;">
+                <label class="form-label" for="custom-chan-url">Page Link / Handle / Number</label>
+                <input id="custom-chan-url" type="text" class="form-control" maxlength="160" />
+              </div>
+              <button type="button" class="btn-secondary" onclick="addCustomAdChannel()">+ Add Platform</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-top:0.8rem;">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.75rem;font-weight:600;color:#334155;cursor:pointer;">
+                <input id="setting-autopublish-on-save" type="checkbox" onchange="saveAdChannels()" />
+                Prompt to publish new items to selected platforms after Quick-Drop save
+              </label>
+              <button type="button" class="btn-primary" onclick="saveAdChannels(true)">Save Platforms</button>
+            </div>
+          </div>
+
+                    <!-- Vault, PIN & Diagnostics -->
           <div class="panel-card" style="margin-bottom:0.85rem;">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
               <div>
@@ -2732,7 +2841,7 @@
         <i data-lucide="receipt"></i><span>Orders</span>
       </button>
       <button type="button" id="bnav-tab-regulars" class="pro-bnav-btn" onclick="switchMainTab('regulars')">
-        <i data-lucide="users"></i><span>Regulars</span>
+        <i data-lucide="users"></i><span>Customers</span>
       </button>
       <button type="button" id="bnav-tab-summary" class="pro-bnav-btn" onclick="switchMainTab('summary')">
         <i data-lucide="bar-chart-3"></i><span>Summary</span>
@@ -2741,6 +2850,48 @@
         <i data-lucide="briefcase"></i><span>Tools</span>
       </button>
     </nav>
+  </div>
+
+  <!-- ==================== MODAL: PUBLISH SELECTED ITEMS TO ADVERTISING PLATFORMS ==================== -->
+  <div id="publish-platforms-modal" class="hidden modal-backdrop">
+    <div class="modal-card animate-pop" style="max-width:520px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+        <div>
+          <h3 style="margin:0;font-size:1.02rem;font-weight:800;">Publish Selected Items</h3>
+          <p style="margin:0.15rem 0 0;font-size:0.74rem;color:var(--text-muted);">Choose the items and tap each platform to publish your ready-made post.</p>
+        </div>
+        <button type="button" class="btn-secondary" style="padding:0.3rem 0.65rem !important;" onclick="closeModal('publish-platforms-modal')">Close</button>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;">
+        <span style="font-size:0.76rem;font-weight:700;color:#334155;">1. Select Items to Advertise</span>
+        <div style="display:flex;gap:0.35rem;">
+          <button type="button" class="assist-chip" onclick="selectAllPublishItems(true)">Select All</button>
+          <button type="button" class="assist-chip" onclick="selectAllPublishItems(false)">Clear</button>
+        </div>
+      </div>
+      <div id="pub-items-checklist" style="display:flex;flex-direction:column;gap:0.38rem;max-height:165px;overflow-y:auto;margin-bottom:0.8rem;"></div>
+
+      <div class="form-group" style="margin-bottom:0.75rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.3rem;">
+          <label class="form-label" for="pub-caption-preview" style="margin:0 !important;">2. Generated Post Caption</label>
+          <button type="button" class="assist-chip" onclick="copyPublishCaption()">Copy Post</button>
+        </div>
+        <textarea id="pub-caption-preview" rows="5" class="form-control" style="font-size:0.79rem;background:#f8fafc;"></textarea>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.45rem;">
+        <span style="font-size:0.76rem;font-weight:700;color:#334155;">3. Publish to Your Platforms</span>
+        <button type="button" class="assist-chip" onclick="closeModal('publish-platforms-modal');switchMainTab('settings');">Edit Platforms</button>
+      </div>
+      <div id="pub-platforms-grid" style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.65rem;"></div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.4rem;">
+        <button type="button" class="btn-primary" onclick="publishViaNativeShare()">Share via Device Sheet (All Apps)</button>
+        <button type="button" class="btn-secondary" onclick="publishToAllEnabledPlatforms()">Open All Enabled</button>
+      </div>
+      <p style="margin:0.6rem 0 0;font-size:0.69rem;color:var(--text-muted);line-height:1.4;">Each platform opens with your post ready and copied to the clipboard. For security, Facebook, Instagram, TikTok, and WhatsApp require your final tap to confirm posting.</p>
+    </div>
   </div>
 
   <!-- ==================== MODAL: PRINTABLE / SHAREABLE ORDER RECEIPT ==================== -->
@@ -3211,7 +3362,7 @@
         <div class="info-box"><strong>📊 Compact Header &amp; Status Toggle:</strong> Tap <em>Status</em> next to <em>Lock</em> to show or hide live counters (Today's Cash, Pending IOU, Active Stock). <em>Offline Ready</em>, <em>Vault Active</em>, and <em>Alerts</em> live inside the <strong>Settings</strong> tab.</div>
         <div class="info-box"><strong>🏪 My Stall (2 / 3 / 4 per row):</strong> Defaults to 2 items side by side with a compact <code>2/row · 3/row · 4/row</code> switcher. Includes 10-second Quick-Drop with both <em>Upload from camera</em> and <em>Upload from device</em>, 48h perishable countdowns, quote services (<code>R0</code> allowed), and instant <em>−1 Cash Sold</em> / <em>+1</em> buttons.</div>
         <div class="info-box"><strong>🌐 Live Public Ad Link &amp; Gmail Fallback:</strong> Locked 2-column buyer page with full uncropped photos, custom buyer notice sub-header, full-screen item viewer, basket ordering via <strong>WhatsApp</strong>, <strong>Email Order</strong>, and <strong>Gmail</strong> web compose fallback (works even if Apple Mail is restricted).</div>
-        <div class="info-box"><strong>👥 Regulars &amp; Supabase Buyer Sync:</strong> Dynamic <em>Fresh Stock Broadcast</em> / <em>Service Broadcast</em> wording, optional buyer name &amp; contact fields on the ad link, and <strong>🔄 Sync</strong> to pull new buyers into your Repeat-Buyer Directory.</div>
+        <div class="info-box"><strong>👥 Customers &amp; Supabase Buyer Sync:</strong> Dynamic <em>Fresh Stock Broadcast</em> / <em>Service Broadcast</em> wording, optional buyer name &amp; contact fields on the ad link, and <strong>🔄 Sync</strong> to pull new buyers into your Customer Directory.</div>
         <div class="info-box"><strong>📱 Offline QR Code Tab:</strong> Generate a scannable QR code for your custom ad link 100% offline, download it as a printable PNG, or <strong>Pin &amp; Save</strong> it to the top of your <strong>Settings</strong> tab.</div>
         <div class="info-box"><strong>🎨 Themes &amp; Customisation:</strong> 8 colour themes (applied across headers, borders, and live ad links), 6 offline fonts, 6 stall name styles, custom ad sub-header banner, encrypted backups, and 4-digit PIN security.</div>
       </div>
@@ -3222,7 +3373,7 @@
         <div class="info-box"><strong>3. Check Live Counters:</strong> Tap <strong>📊 Status</strong> next to <strong>🔒 Lock</strong> anytime to reveal or hide <em>Today's Cash</em>, <em>Pending IOU</em>, and <em>Active Stock</em>.</div>
         <div class="info-box"><strong>4. Publish &amp; Share Your Live Link:</strong> Open the <strong>Ad Link</strong> tab and follow Steps <strong>1 → 5</strong> to customize, save, publish, and grab your QR code. Buyers can tick items and order via <strong>WhatsApp</strong>, <strong>Email Order</strong>, or <strong>Gmail</strong> (handy if Apple Mail is restricted).</div>
         <div class="info-box"><strong>5. Create &amp; Pin Your QR Code:</strong> Open the <strong>QR code</strong> tab to generate your ad link's QR code offline, tap <strong>Pin &amp; Save to Settings</strong> to keep it handy, or tap <strong>Download PNG</strong> to print it.</div>
-        <div class="info-box"><strong>6. Sync Regular Buyers:</strong> Open <strong>Regulars</strong> and tap <strong>🔄 Sync</strong> to pull buyers who submitted their optional name/contact when ordering through your live link.</div>
+        <div class="info-box"><strong>6. Sync Customers:</strong> Open <strong>Customers</strong> and tap <strong>🔄 Sync</strong> to pull buyers who submitted their optional name/contact when ordering through your live link.</div>
         <div class="info-box"><strong>7. Backup &amp; Alerts:</strong> In <strong>Settings</strong>, check <em>Offline Ready / Vault Active / Alerts</em>, run built-in Diagnostics, change your 4-digit PIN, or save an encrypted <strong>Backup</strong> to preserve your records and ad URL.</div>
       </div>
 
@@ -4063,13 +4214,13 @@
         if (tabStall) tabStall.textContent = 'Catalog';
         if (tabOrdersIco) tabOrdersIco.textContent = '🧾';
         if (tabOrders) tabOrders.textContent = 'Orders';
-        if (tabRegulars) tabRegulars.textContent = 'Regulars';
+        if (tabRegulars) tabRegulars.textContent = 'Customers';
       } else {
         if (tabStallIco) tabStallIco.textContent = '🏪';
         if (tabStall) tabStall.textContent = 'My Stall';
         if (tabOrdersIco) tabOrdersIco.textContent = '🧾';
         if (tabOrders) tabOrders.textContent = 'Orders';
-        if (tabRegulars) tabRegulars.textContent = 'Regulars';
+        if (tabRegulars) tabRegulars.textContent = 'Customers';
       }
 
       const wordingRow = document.getElementById('broadcast-wording-row');
@@ -4457,7 +4608,12 @@
       } else {
         appState.products.unshift({ id: uid(), name, category, price, stock, itemType, rateType, perishable, expiresAt, photoDataUrl: qdPhotoDataUrl, createdAt: Date.now() });
       }
+      const _justSavedId = (typeof editingProductId !== 'undefined' && editingProductId) ? editingProductId : null;
       closeQuickDropModal();
+      if (appState && appState.settings && appState.settings.autoPublishOnSave) {
+        const newestId = _justSavedId || ((appState.products && appState.products[0]) ? appState.products[0].id : null);
+        if (newestId) setTimeout(() => openPublishModal(newestId), 220);
+      }
       await persistVault();
       renderAll();
       showToast(editId ? '✓ Item updated' : '🚀 Item dropped live!');
@@ -5243,7 +5399,7 @@
         }
         await persistVault();
         renderRegularsAndBroadcast();
-        showToast(`✓ Added ${added} buyer${added === 1 ? '' : 's'} to Regulars!`);
+        showToast(`✓ Added ${added} buyer${added === 1 ? '' : 's'} to Customers!`);
       } catch (e) {
         if (manual) showToast('Run the updated supabase-setup.sql to enable buyer sync.');
       }
@@ -7194,7 +7350,7 @@ ${POCKET_STALL_APP_URL}`;
     const PRO_TAB_META = {
       stall: { title: 'My Stall', subtitle: 'Inventory, pricing & quick-drop listings' },
       orders: { title: 'Orders & IOUs', subtitle: 'Track paid orders, reservations & unpaid balances' },
-      regulars: { title: 'Regulars', subtitle: 'Repeat-buyer directory & WhatsApp broadcasts' },
+      regulars: { title: 'Customers', subtitle: 'Customer directory & WhatsApp broadcasts' },
       summary: { title: 'Summary & Profit', subtitle: 'Revenue, expenses, stock value & net take-home margin' },
       tools: { title: 'Business Tools', subtitle: 'Goals, margin calculator, cash-up, reorder & tax reserve' },
       settings: { title: 'Setup & Customization', subtitle: 'Store details, appearance, vault, PIN & backups' },
@@ -7867,6 +8023,286 @@ ${POCKET_STALL_APP_URL}`;
       askAssistQuick(q);
     }
 
+
+    /* ==========================================================================
+       SOCIAL & ADVERTISING PLATFORMS + ONE-TAP PUBLISH QUEUE
+       ========================================================================== */
+    const DEFAULT_AD_CHANNELS = [
+      { id: 'whatsapp', name: 'WhatsApp', code: 'WA', color: '#16a34a', value: '', enabled: true, builtIn: true },
+      { id: 'facebook', name: 'Facebook', code: 'FB', color: '#1877f2', value: '', enabled: true, builtIn: true },
+      { id: 'instagram', name: 'Instagram', code: 'IG', color: '#db2777', value: '', enabled: false, builtIn: true },
+      { id: 'tiktok', name: 'TikTok', code: 'TT', color: '#0f172a', value: '', enabled: false, builtIn: true },
+      { id: 'x', name: 'X / Twitter', code: 'X', color: '#1e293b', value: '', enabled: false, builtIn: true },
+      { id: 'telegram', name: 'Telegram', code: 'TG', color: '#0284c7', value: '', enabled: false, builtIn: true }
+    ];
+
+    let selectedPublishIds = new Set();
+
+    function ensureAdChannelsState() {
+      if (!appState) return [];
+      if (!Array.isArray(appState.adChannels) || appState.adChannels.length === 0) {
+        appState.adChannels = DEFAULT_AD_CHANNELS.map(c => ({ ...c }));
+      } else {
+        // Ensure built-in channels exist
+        DEFAULT_AD_CHANNELS.forEach(def => {
+          if (!appState.adChannels.some(c => c.id === def.id)) {
+            appState.adChannels.push({ ...def });
+          }
+        });
+      }
+      if (!appState.settings) appState.settings = {};
+      if (typeof appState.settings.autoPublishOnSave !== 'boolean') {
+        appState.settings.autoPublishOnSave = false;
+      }
+      return appState.adChannels;
+    }
+
+    function renderSetupChannels() {
+      const host = document.getElementById('setup-channels-list');
+      if (!host) return;
+      const chans = ensureAdChannelsState();
+      const autoCb = document.getElementById('setting-autopublish-on-save');
+      if (autoCb) autoCb.checked = Boolean(appState && appState.settings && appState.settings.autoPublishOnSave);
+
+      host.innerHTML = chans.map(c => `
+        <div class="chan-row">
+          <div class="chan-badge" style="background:${escapeHtml(c.color || '#334155')};">${escapeHtml(c.code || c.name.slice(0,2).toUpperCase())}</div>
+          <div style="min-width:0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+              <strong style="font-size:0.82rem;">${escapeHtml(c.name)}</strong>
+              ${c.builtIn ? '' : `<button type="button" onclick="removeCustomAdChannel('${escapeHtml(c.id)}')" style="border:none;background:transparent;color:#be123c;font-size:0.72rem;font-weight:700;cursor:pointer;">Remove</button>`}
+            </div>
+            <input type="text" class="form-control" style="padding:7px 10px !important;font-size:0.79rem !important;" value="${escapeHtml(c.value || '')}" data-chan-input="${escapeHtml(c.id)}" onchange="saveAdChannels(false)" />
+          </div>
+          <label class="chan-toggle">
+            <input type="checkbox" ${c.enabled ? 'checked' : ''} data-chan-toggle="${escapeHtml(c.id)}" onchange="saveAdChannels(false)" />
+            Include
+          </label>
+        </div>
+      `).join('');
+    }
+
+    function saveAdChannels(showMsg) {
+      const chans = ensureAdChannelsState();
+      chans.forEach(c => {
+        const inp = document.querySelector(`[data-chan-input="${c.id}"]`);
+        const tog = document.querySelector(`[data-chan-toggle="${c.id}"]`);
+        if (inp) c.value = (inp.value || '').trim();
+        if (tog) c.enabled = Boolean(tog.checked);
+      });
+      const autoCb = document.getElementById('setting-autopublish-on-save');
+      if (autoCb && appState && appState.settings) {
+        appState.settings.autoPublishOnSave = Boolean(autoCb.checked);
+      }
+      persistVault();
+      if (showMsg) showToast('Advertising platforms saved');
+    }
+
+    function addCustomAdChannel() {
+      const nameEl = document.getElementById('custom-chan-name');
+      const urlEl = document.getElementById('custom-chan-url');
+      const name = (nameEl && nameEl.value || '').trim();
+      const val = (urlEl && urlEl.value || '').trim();
+      if (!name) { showToast('Enter a platform name'); return; }
+      const chans = ensureAdChannelsState();
+      chans.push({
+        id: 'custom-' + uid(),
+        name,
+        code: name.slice(0, 2).toUpperCase(),
+        color: '#0f766e',
+        value: val,
+        enabled: true,
+        builtIn: false
+      });
+      if (nameEl) nameEl.value = '';
+      if (urlEl) urlEl.value = '';
+      persistVault();
+      renderSetupChannels();
+      showToast(`${name} added`);
+    }
+
+    function removeCustomAdChannel(id) {
+      if (!appState || !Array.isArray(appState.adChannels)) return;
+      appState.adChannels = appState.adChannels.filter(c => c.id !== id);
+      persistVault();
+      renderSetupChannels();
+    }
+
+    function openPublishModal(preselectProductId) {
+      ensureAdChannelsState();
+      const items = (appState && Array.isArray(appState.products)) ? appState.products : [];
+      if (preselectProductId) {
+        selectedPublishIds = new Set([preselectProductId]);
+      } else if (selectedPublishIds.size === 0) {
+        items.filter(p => (p.type || 'product') === 'service' || (Number(p.stock) || 0) > 0)
+          .forEach(p => selectedPublishIds.add(p.id));
+      }
+      renderPublishChecklist();
+      updatePublishCaption();
+      renderPublishPlatformButtons();
+      openModal('publish-platforms-modal');
+    }
+
+    function renderPublishChecklist() {
+      const host = document.getElementById('pub-items-checklist');
+      if (!host) return;
+      const items = (appState && Array.isArray(appState.products)) ? appState.products : [];
+      if (items.length === 0) {
+        host.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);padding:0.5rem;">Add a product or service in My Stall first.</div>`;
+        return;
+      }
+      host.innerHTML = items.map(p => {
+        const checked = selectedPublishIds.has(p.id);
+        return `<div class="pub-item-row">
+          <label>
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePublishItem('${escapeHtml(p.id)}', this.checked)" />
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong>${escapeHtml(p.name)}</strong> · ${fmtMoney(p.price)}</span>
+          </label>
+          <span class="pill pill-slate">${(p.type || 'product') === 'service' ? 'Service' : `${Number(p.stock) || 0} left`}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function togglePublishItem(id, checked) {
+      if (checked) selectedPublishIds.add(id);
+      else selectedPublishIds.delete(id);
+      updatePublishCaption();
+    }
+
+    function selectAllPublishItems(selectAll) {
+      selectedPublishIds.clear();
+      if (selectAll && appState && Array.isArray(appState.products)) {
+        appState.products.forEach(p => selectedPublishIds.add(p.id));
+      }
+      renderPublishChecklist();
+      updatePublishCaption();
+    }
+
+    function buildPublishCaptionText() {
+      const st = (appState && appState.settings) || {};
+      const store = (typeof getCurrentAppName === 'function' ? getCurrentAppName() : '') || 'Pocket Stall';
+      const items = ((appState && appState.products) || []).filter(p => selectedPublishIds.has(p.id));
+      const lines = [store.toUpperCase()];
+      if (st.adSubHeader) lines.push(st.adSubHeader);
+      lines.push('');
+      if (items.length === 0) {
+        lines.push('Check out our latest stock and services!');
+      } else {
+        items.forEach(p => {
+          const isSvc = (p.type || 'product') === 'service';
+          const stockBit = isSvc ? '' : ` (${Number(p.stock) || 0} left)`;
+          lines.push(`• ${p.name} — ${fmtMoney(p.price)}${stockBit}`);
+        });
+      }
+      lines.push('');
+      if (st.contactPhone) lines.push(`WhatsApp / Call: ${cleanDisplayPhone(st.contactPhone)}`);
+      if (st.contactEmail) lines.push(`Email: ${st.contactEmail}`);
+      if (st.serviceArea) lines.push(`Area: ${st.serviceArea}`);
+      const liveUrl = (typeof getPublishedAdShareUrl === 'function' && st.adPublished) ? getPublishedAdShareUrl() : '';
+      if (liveUrl) lines.push(`View Catalogue: ${liveUrl}`);
+      return lines.join('\n');
+    }
+
+    function updatePublishCaption() {
+      const ta = document.getElementById('pub-caption-preview');
+      if (ta) ta.value = buildPublishCaptionText();
+    }
+
+    function getPublishCaptionValue() {
+      const ta = document.getElementById('pub-caption-preview');
+      return (ta && ta.value) ? ta.value : buildPublishCaptionText();
+    }
+
+    function copyPublishCaption() {
+      copyText(getPublishCaptionValue());
+      showToast('Post caption copied');
+    }
+
+    function renderPublishPlatformButtons() {
+      const host = document.getElementById('pub-platforms-grid');
+      if (!host) return;
+      const chans = ensureAdChannelsState().filter(c => c.enabled);
+      if (chans.length === 0) {
+        host.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);">No platforms enabled yet. Tap <strong>Edit Platforms</strong> to turn them on.</div>`;
+        return;
+      }
+      host.innerHTML = chans.map(c => `
+        <button type="button" class="pub-platform-btn" id="pub-btn-${escapeHtml(c.id)}" onclick="publishToPlatform('${escapeHtml(c.id)}')">
+          <span style="width:10px;height:10px;border-radius:999px;background:${escapeHtml(c.color || '#334155')};display:inline-block;"></span>
+          ${escapeHtml(c.name)}
+        </button>
+      `).join('');
+    }
+
+    function getPlatformShareUrl(chan, text) {
+      const enc = encodeURIComponent(text);
+      const st = (appState && appState.settings) || {};
+      const liveUrl = (typeof getPublishedAdShareUrl === 'function' && st.adPublished) ? getPublishedAdShareUrl() : '';
+      const rawVal = (chan.value || '').trim();
+      const isHttp = /^https?:\/\//i.test(rawVal);
+
+      if (chan.id === 'whatsapp') {
+        const waPhone = formatWhatsAppPhone(rawVal);
+        return waPhone ? `https://wa.me/${waPhone}?text=${enc}` : `https://wa.me/?text=${enc}`;
+      }
+      if (chan.id === 'facebook') {
+        if (liveUrl) return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(liveUrl)}&quote=${enc}`;
+        if (isHttp) return rawVal;
+        return `https://www.facebook.com/`;
+      }
+      if (chan.id === 'x') {
+        return `https://twitter.com/intent/tweet?text=${enc}`;
+      }
+      if (chan.id === 'telegram') {
+        return `https://t.me/share/url?url=${encodeURIComponent(liveUrl || location.href)}&text=${enc}`;
+      }
+      if (chan.id === 'instagram') {
+        if (isHttp) return rawVal;
+        return rawVal ? `https://www.instagram.com/${rawVal.replace(/^@/, '')}/` : 'https://www.instagram.com/';
+      }
+      if (chan.id === 'tiktok') {
+        if (isHttp) return rawVal;
+        return rawVal ? `https://www.tiktok.com/@${rawVal.replace(/^@/, '')}` : 'https://www.tiktok.com/';
+      }
+      return isHttp ? rawVal : '';
+    }
+
+    function publishToPlatform(chanId) {
+      const chan = ensureAdChannelsState().find(c => c.id === chanId);
+      if (!chan) return;
+      const text = getPublishCaptionValue();
+      copyText(text);
+      const url = getPlatformShareUrl(chan, text);
+      if (url) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } else {
+        showToast(`${chan.name}: caption copied — paste into ${chan.name}`);
+      }
+      const btn = document.getElementById(`pub-btn-${chanId}`);
+      if (btn) btn.classList.add('posted');
+      showToast(`Opened ${chan.name} (post copied)`);
+    }
+
+    function publishViaNativeShare() {
+      const text = getPublishCaptionValue();
+      copyText(text);
+      if (navigator.share) {
+        navigator.share({ title: (typeof getCurrentAppName === 'function' ? getCurrentAppName() : 'Pocket Stall'), text })
+          .catch(() => {});
+      } else {
+        showToast('Post copied — paste into any app');
+      }
+    }
+
+    function publishToAllEnabledPlatforms() {
+      const chans = ensureAdChannelsState().filter(c => c.enabled);
+      if (chans.length === 0) { showToast('Enable at least one platform in Setup'); return; }
+      copyText(getPublishCaptionValue());
+      chans.forEach((c, idx) => {
+        setTimeout(() => publishToPlatform(c.id), idx * 450);
+      });
+    }
+
     function refreshProIcons() {
       try {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -7913,6 +8349,7 @@ ${POCKET_STALL_APP_URL}`;
           const userStallName = (typeof getCurrentAppName === 'function' ? getCurrentAppName() : '') || 'Pocket Stall';
           if (tEl) tEl.textContent = (tab === 'stall') ? userStallName : meta.title;
           if (tab === 'tools') renderBusinessTools();
+          if (tab === 'settings') renderSetupChannels();
           if (tab === 'summary') renderExtraSummaryMetrics();
           currentAssistTab = tab;
           const ap = document.getElementById('assist-panel');
@@ -7982,7 +8419,7 @@ ${POCKET_STALL_APP_URL}`;
             <i data-lucide="receipt"></i><span>Orders</span>
           </button>
           <button type="button" class="welcome-tab-chip" onclick="welcomeSelectTab('regulars')">
-            <i data-lucide="users"></i><span>Regulars</span>
+            <i data-lucide="users"></i><span>Customers</span>
           </button>
           <button type="button" class="welcome-tab-chip" onclick="welcomeSelectTab('summary')">
             <i data-lucide="bar-chart-3"></i><span>Summary</span>
