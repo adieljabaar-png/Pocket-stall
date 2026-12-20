@@ -2020,6 +2020,101 @@
       .chan-row .chan-toggle { grid-column: 1 / -1; justify-self: flex-end; }
     }
 
+
+    /* ==================== SIMPLIFIED PROGRESSIVE DISCLOSURE ==================== */
+    .simple-seg {
+      display: inline-flex;
+      background: #e5e7eb;
+      padding: 3px;
+      border-radius: 12px;
+      gap: 3px;
+      margin-bottom: 12px;
+    }
+    .simple-seg button {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .simple-seg button.active {
+      background: #ffffff;
+      color: var(--emerald-800);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .tools-picker-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tool-pick-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .tool-pick-btn.active {
+      background: var(--emerald-700);
+      border-color: var(--emerald-700);
+      color: #ffffff;
+    }
+
+    .pro-acc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .pro-acc > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+    .pro-acc > summary::-webkit-details-marker { display: none; }
+    .pro-acc > summary::after {
+      content: '+';
+      font-size: 18px;
+      font-weight: 500;
+      color: #64748b;
+      line-height: 1;
+    }
+    .pro-acc[open] > summary {
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .pro-acc[open] > summary::after { content: '−'; color: var(--emerald-700); }
+    .pro-acc-body { padding: 14px 16px; }
+    .pro-acc-body > .panel-card {
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+    }
+
   </style>
 
 </head>
@@ -2201,10 +2296,14 @@
           <div id="orders-list-container" style="display:flex;flex-direction:column;gap:0.65rem;"></div>
         </section>
 
-        <!-- ==================== TAB 3: REGULARS & WHATSAPP BROADCAST ==================== -->
+        <!-- ==================== TAB 3: CUSTOMERS & WHATSAPP BROADCAST ==================== -->
         <section id="panel-regulars" class="hidden">
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;align-items:start;">
-            <div class="panel-card">
+          <div class="simple-seg" role="tablist" aria-label="Customers view">
+            <button type="button" id="cust-seg-dir" class="active" onclick="switchCustomerSubTab('dir')">Directory</button>
+            <button type="button" id="cust-seg-bc" onclick="switchCustomerSubTab('bc')">Send Broadcast</button>
+          </div>
+          <div>
+            <div id="cust-card-dir" class="panel-card">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
                 <h2 style="margin:0;font-size:0.95rem;font-weight:800;">Customer Directory</h2>
                 <div style="display:flex;align-items:center;gap:0.35rem;">
@@ -2215,7 +2314,7 @@
               <div id="regulars-directory" style="display:flex;flex-direction:column;gap:0.55rem;"></div>
             </div>
 
-            <div class="panel-card">
+            <div id="cust-card-bc" class="panel-card hidden">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.65rem;">
                 <h2 id="broadcast-composer-title" style="margin:0;font-size:0.95rem;font-weight:800;">Fresh Stock Broadcast</h2>
                 <button type="button" onclick="selectAllBroadcastItems(true)" class="btn-secondary" style="padding:0.3rem 0.6rem !important;font-size:0.72rem !important;">Select All</button>
@@ -2287,32 +2386,41 @@
             </div>
           </div>
 
-          <div class="kpi-grid" style="margin-bottom:1rem;grid-template-columns:repeat(2,minmax(0,1fr)) !important;">
-            <div class="kpi-card">
-              <p class="kpi-label">Stock Value on Hand</p>
-              <p id="sum-stock-value" class="kpi-value">R0.00</p>
-              <p id="sum-stock-units" class="kpi-sub">0 units across 0 items</p>
+          <details class="pro-acc">
+            <summary>Stock Value &amp; Open IOUs</summary>
+            <div class="pro-acc-body">
+              <div class="kpi-grid" style="margin-bottom:0 !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;">
+                <div class="kpi-card">
+                  <p class="kpi-label">Stock Value on Hand</p>
+                  <p id="sum-stock-value" class="kpi-value">R0.00</p>
+                  <p id="sum-stock-units" class="kpi-sub">0 units across 0 items</p>
+                </div>
+                <div class="kpi-card">
+                  <p class="kpi-label">Outstanding IOUs &amp; Reserved</p>
+                  <p id="sum-outstanding-iou" class="kpi-value" style="color:#d97706;">R0.00</p>
+                  <p id="sum-outstanding-count" class="kpi-sub">0 open orders</p>
+                </div>
+              </div>
             </div>
-            <div class="kpi-card">
-              <p class="kpi-label">Outstanding IOUs &amp; Reserved</p>
-              <p id="sum-outstanding-iou" class="kpi-value" style="color:#d97706;">R0.00</p>
-              <p id="sum-outstanding-count" class="kpi-sub">0 open orders</p>
-            </div>
-          </div>
+          </details>
 
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;align-items:start;">
-            <div class="panel-card">
-              <h2 style="margin:0 0 0.85rem;font-size:0.95rem;font-weight:800;">Top-Selling Items</h2>
+          <details class="pro-acc">
+            <summary>Top-Selling Items</summary>
+            <div class="pro-acc-body">
               <div id="top-sellers-container" style="font-size:0.8rem;color:var(--text-muted);">No paid sales in this period yet.</div>
             </div>
+          </details>
 
-            <div class="panel-card">
-              <h2 style="margin:0 0 0.85rem;font-size:0.95rem;font-weight:800;">Revenue by Category</h2>
+          <details class="pro-acc">
+            <summary>Revenue by Category</summary>
+            <div class="pro-acc-body">
               <div id="category-breakdown-container"></div>
             </div>
+          </details>
 
-            <div class="panel-card">
-              <h2 style="margin:0 0 0.75rem;font-size:0.95rem;font-weight:800;">Stall &amp; Business Expenses</h2>
+          <details class="pro-acc">
+            <summary>Expense History</summary>
+            <div class="pro-acc-body">
               <div class="table-wrap">
                 <table>
                   <thead>
@@ -2322,14 +2430,22 @@
                 </table>
               </div>
             </div>
-          </div>
+          </details>
         </section>
 
         <!-- ==================== TAB: BUSINESS TOOLS (PRIVATE ENTREPRENEUR HUB) ==================== -->
         <section id="panel-tools" class="hidden">
-          <div class="biz-grid">
+          <div class="tools-picker-bar" role="tablist" aria-label="Choose a business tool">
+            <button type="button" class="tool-pick-btn active" data-tool="goal" onclick="selectBizTool('goal')">Sales Goal</button>
+            <button type="button" class="tool-pick-btn" data-tool="margin" onclick="selectBizTool('margin')">Margin Calc</button>
+            <button type="button" class="tool-pick-btn" data-tool="cashup" onclick="selectBizTool('cashup')">Cash-Up</button>
+            <button type="button" class="tool-pick-btn" data-tool="lowstock" onclick="selectBizTool('lowstock')">Low Stock</button>
+            <button type="button" class="tool-pick-btn" data-tool="tax" onclick="selectBizTool('tax')">Tax Reserve</button>
+            <button type="button" class="tool-pick-btn" data-tool="quick" onclick="selectBizTool('quick')">Quick Actions</button>
+          </div>
+          <div id="biz-tools-single-host">
             <!-- Monthly Goal Tracker -->
-            <div class="panel-card">
+            <div class="panel-card" data-tool-card="goal">
               <div style="display:flex;align-items:center;gap:0.55rem;margin-bottom:0.6rem;">
                 <span class="step-badge-num"><i data-lucide="target" style="width:15px;height:15px;"></i></span>
                 <div>
@@ -2355,7 +2471,7 @@
             </div>
 
             <!-- Profit Margin & Markup Calculator -->
-            <div class="panel-card">
+            <div class="panel-card hidden" data-tool-card="margin">
               <div style="display:flex;align-items:center;gap:0.55rem;margin-bottom:0.6rem;">
                 <span class="step-badge-num"><i data-lucide="calculator" style="width:15px;height:15px;"></i></span>
                 <div>
@@ -2399,7 +2515,7 @@
             </div>
 
             <!-- Daily Cash-Up & Drawer Reconciliation -->
-            <div class="panel-card">
+            <div class="panel-card hidden" data-tool-card="cashup">
               <div style="display:flex;align-items:center;gap:0.55rem;margin-bottom:0.6rem;">
                 <span class="step-badge-num"><i data-lucide="wallet" style="width:15px;height:15px;"></i></span>
                 <div>
@@ -2442,7 +2558,7 @@
             </div>
 
             <!-- Low-Stock Reorder List -->
-            <div class="panel-card">
+            <div class="panel-card hidden" data-tool-card="lowstock">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.6rem;">
                 <div style="display:flex;align-items:center;gap:0.55rem;">
                   <span class="step-badge-num"><i data-lucide="package-x" style="width:15px;height:15px;"></i></span>
@@ -2464,7 +2580,7 @@
             </div>
 
             <!-- Tax / VAT Reserve Estimator -->
-            <div class="panel-card">
+            <div class="panel-card hidden" data-tool-card="tax">
               <div style="display:flex;align-items:center;gap:0.55rem;margin-bottom:0.6rem;">
                 <span class="step-badge-num"><i data-lucide="percent" style="width:15px;height:15px;"></i></span>
                 <div>
@@ -2499,7 +2615,7 @@
             </div>
 
             <!-- Quick Actions (including Ad Link & QR tucked neatly here) -->
-            <div class="panel-card">
+            <div class="panel-card hidden" data-tool-card="quick">
               <div style="display:flex;align-items:center;gap:0.55rem;margin-bottom:0.65rem;">
                 <span class="step-badge-num"><i data-lucide="zap" style="width:15px;height:15px;"></i></span>
                 <div>
@@ -2521,7 +2637,7 @@
                 <!-- ==================== TAB 5: SETUP (STEPS 1, 2 & 3, VAULT, PIN, HOW-TO) ==================== -->
         <section id="panel-settings" class="hidden">
           <!-- Step 1: Shop & Business Type -->
-          <div class="panel-card" style="margin-bottom:0.85rem;">
+          <details class="pro-acc" open><summary>1. Your Name &amp; Store Details</summary><div class="pro-acc-body"><div class="panel-card">
             <div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:0.8rem;">
               <span class="step-badge-num">1</span>
               <div>
@@ -2565,8 +2681,9 @@
             </div>
           </div>
 
+          </div></details>
           <!-- Step 2: Buyer Notice & Contact Details -->
-          <div class="panel-card" style="margin-bottom:0.85rem;">
+          <details class="pro-acc"><summary>2. Contact &amp; Buyer Notice</summary><div class="pro-acc-body"><div class="panel-card">
             <div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:0.8rem;">
               <span class="step-badge-num">2</span>
               <div>
@@ -2590,8 +2707,9 @@
             </div>
           </div>
 
+          </div></details>
           <!-- Step 3: Look & Style — Then Save -->
-          <div class="panel-card" style="margin-bottom:0.85rem;">
+          <details class="pro-acc"><summary>3. Look, Theme &amp; Font</summary><div class="pro-acc-body"><div class="panel-card">
             <div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:0.8rem;">
               <span class="step-badge-num">3</span>
               <div>
@@ -2656,8 +2774,9 @@
             </div>
           </div>
 
+          </div></details>
           <!-- Social & Advertising Platforms -->
-          <div class="panel-card" style="margin-bottom:0.85rem;">
+          <details class="pro-acc"><summary>4. Social &amp; Advertising Platforms</summary><div class="pro-acc-body"><div class="panel-card">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
               <div>
                 <h2 style="margin:0;font-size:0.95rem;font-weight:800;">Social &amp; Advertising Platforms</h2>
@@ -2686,8 +2805,9 @@
             </div>
           </div>
 
-                    <!-- Vault, PIN & Diagnostics -->
-          <div class="panel-card" style="margin-bottom:0.85rem;">
+                    </div></details>
+          <!-- Vault, PIN & Diagnostics -->
+          <details class="pro-acc"><summary>5. Security, PIN &amp; Backups</summary><div class="pro-acc-body"><div class="panel-card">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
               <div>
                 <h2 style="margin:0;font-size:0.95rem;font-weight:800;">Vault, PIN &amp; Encrypted Backups</h2>
@@ -2709,8 +2829,9 @@
             <div id="self-test-output" class="info-box hidden" style="margin-top:0.75rem;font-size:0.75rem;"></div>
           </div>
 
+          </div></details>
           <!-- Pinned QR Code -->
-          <div id="settings-saved-qr-card" class="panel-card" style="margin-bottom:0.85rem;">
+          <details class="pro-acc"><summary>6. Saved Ad QR Code</summary><div class="pro-acc-body"><div id="settings-saved-qr-card" class="panel-card">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.55rem;">
               <h2 style="margin:0;font-size:0.95rem;font-weight:800;">Saved Ad QR Code</h2>
               <button type="button" onclick="switchMainTab('qrcode')" class="btn-secondary" style="font-size:0.75rem !important;padding:0.38rem 0.7rem !important;">Open Ad Link &amp; QR →</button>
@@ -2718,8 +2839,9 @@
             <div id="settings-saved-qr-body" style="font-size:0.82rem;color:var(--text-muted);">No QR code pinned yet. Open <strong>Ad Link &amp; QR</strong> (Step 5) to generate and pin your QR code here.</div>
           </div>
 
+          </div></details>
           <!-- Quick How-To Guide (1, 2, 3) -->
-          <div class="panel-card">
+          <details class="pro-acc"><summary>Quick Start Guide (1, 2 &amp; 3)</summary><div class="pro-acc-body"><div class="panel-card">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
               <div>
                 <h2 style="margin:0;font-size:0.95rem;font-weight:800;">How to Set Up Your Store (1, 2 &amp; 3)</h2>
@@ -2742,6 +2864,7 @@
               </div>
             </div>
           </div>
+          </div></details>
         </section>
 
         <!-- ==================== TAB 6: AD LINK & QR (STEPS 3 & 5 + LIVE LINK) ==================== -->
@@ -8300,6 +8423,27 @@ ${POCKET_STALL_APP_URL}`;
       copyText(getPublishCaptionValue());
       chans.forEach((c, idx) => {
         setTimeout(() => publishToPlatform(c.id), idx * 450);
+      });
+    }
+
+
+    function switchCustomerSubTab(view) {
+      const dir = document.getElementById('cust-card-dir');
+      const bc = document.getElementById('cust-card-bc');
+      const bDir = document.getElementById('cust-seg-dir');
+      const bBc = document.getElementById('cust-seg-bc');
+      if (dir) dir.classList.toggle('hidden', view !== 'dir');
+      if (bc) bc.classList.toggle('hidden', view !== 'bc');
+      if (bDir) bDir.classList.toggle('active', view === 'dir');
+      if (bBc) bBc.classList.toggle('active', view === 'bc');
+    }
+
+    function selectBizTool(toolKey) {
+      document.querySelectorAll('.tool-pick-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tool') === toolKey);
+      });
+      document.querySelectorAll('[data-tool-card]').forEach(card => {
+        card.classList.toggle('hidden', card.getAttribute('data-tool-card') !== toolKey);
       });
     }
 
